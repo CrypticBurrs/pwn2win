@@ -16,12 +16,12 @@ function encoderArgs(width, height, audioInput, hwnd) {
   const input = hwnd ? ['-f','lavfi','-i',`gfxcapture=hwnd=${hwnd}:max_framerate=30:width=${width}:height=${height}:resize_mode=scale:capture_cursor=0,hwdownload,format=bgra,format=yuv420p`] : ['-f','rawvideo','-pixel_format','bgra','-video_size',`${width}x${height}`,'-framerate','30','-i','pipe:0'];
   const codec = hwnd ? ['-c:v','h264_nvenc','-preset','p1','-tune','ull','-b:v','4M','-zerolatency','1','-rc-lookahead','0'] : ['-c:v','libx264','-preset','ultrafast','-tune','zerolatency','-crf','23'];
   return ['-hide_banner','-loglevel','warning','-nostdin',...input,
-    '-f','s16le','-ar','48000','-ac','2','-i',audioInput,
+    '-probesize','32','-analyzeduration','1','-f','s16le','-ar','48000','-ac','2','-i',audioInput,
     '-map','0:v:0','-map','1:a:0',...codec,'-r','30','-fps_mode','cfr',
     '-profile:v','baseline','-level:v','5.1','-pix_fmt','yuv420p','-maxrate','8M','-bufsize','1M',
     '-g','30','-keyint_min','30','-sc_threshold','0','-bf','0',
     '-c:a','aac','-b:a','128k','-ar','48000','-af','aresample=async=1:first_pts=0',
-    '-movflags','+frag_keyframe+empty_moov+default_base_moof','-frag_duration','100000',
+    '-movflags','+frag_keyframe+empty_moov+default_base_moof','-frag_duration','66667',
     '-flush_packets','1','-f','mp4','pipe:1'];
 }
 // Trust boundary: host authorizes each request and supplies its verified game PID/path.

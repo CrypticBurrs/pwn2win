@@ -39,9 +39,11 @@ window.GameMediaPlayer = class GameMediaPlayer {
           if (buffer.buffered.length) {
             const start = buffer.buffered.start(0), end = buffer.buffered.end(buffer.buffered.length - 1);
             const lag = end - video.currentTime;
-            // Let the decoder play continuously; seek only when latency exceeds a second.
-            if (started && lag > 1.2 && performance.now() - lastSeek > 1500) {video.currentTime = Math.max(start,end - 0.3);lastSeek = performance.now();}
-            video.playbackRate = started && lag > 0.45 ? 1.05 : 1;
+            // Catch up gently for small jitter. Skip stale video after a larger stall.
+            if (started && lag > 0.65 && performance.now()-lastSeek > 1200) {
+              video.currentTime=Math.max(start,end-0.20);lastSeek=performance.now();
+            }
+            video.playbackRate=started && lag>0.35 ? 1.08 : 1;
             if (!started && end - start >= 0.2) {started = true;video.play().catch(() => this.onStatus('Tap the game to enable playback and sound.'));}
             if (video.currentTime > 8 && start < video.currentTime - 6) {buffer.remove(0,video.currentTime - 5);return;}
           }
