@@ -6,7 +6,7 @@ $exe='F:\Steam\steamapps\common\Keep Talking and Nobody Explodes\ktane.exe'
 $process=Get-Process ktane -ErrorAction Stop | Where-Object { $_.Path -eq $exe } | Select-Object -First 1
 if (!$process) { throw 'Launch Keep Talking and Nobody Explodes in Steam first.' }
 [void](New-Item -ItemType Directory -Path $dir -Force)
-foreach ($file in 'GameWindow.cs','DisplayModes.cs','host.cjs') {
+foreach ($file in 'GameWindow.cs','DisplayModes.cs','host.cjs','scores.cjs','seat-code.cjs','seat-mail.cjs','seat-mail.py') {
     if ((Join-Path $PSScriptRoot $file) -ne (Join-Path $dir $file)) { Copy-Item (Join-Path $PSScriptRoot $file) $dir -Force }
 }
 if($PSScriptRoot -ne $dir) {

@@ -6,15 +6,66 @@ if(location.hash){sessionStorage.setItem('invite',key);history.replaceState(null
 const headers={Authorization:'Bearer '+key,'X-Session':crypto.randomUUID()};
 let gateway='',active=false,ws,player,heartbeat,retryControl,resizeTimer;
 let sizes=[],applied='',rightMode=false,buttons=0,pos=null,moveFrame=0,changing=false,changeQueued=false;
-const post=route=>fetch(gateway+route,{method:'POST',headers,cache:'no-store',redirect:'error'});
+const post=(route,data)=>fetch(gateway+route,{method:'POST',headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',redirect:'error'});
+const invited=/^[\w-]{43}$/.test(key||'');
+let challenge='', challengeExpiry=0, scoreRows=[];
+async function getGateway(){
+  if(gateway)return;
+  const response=await fetch('endpoint.json',{cache:'no-store',redirect:'error'});
+  const endpoint=new URL((await response.json()).origin);
+  if(endpoint.protocol!=='https:'||!(/^[a-z0-9-]+\.trycloudflare\.com$/.test(endpoint.hostname)||endpoint.hostname==='defuse.hakc.dev'))throw Error('Invalid event endpoint');
+  gateway=endpoint.origin;
+}
+function icon(id,label,symbol){
+  const button=el(id);button.title=label;button.setAttribute('aria-label',label);
+  button.querySelector('use').setAttribute('href','#'+symbol);
+}
+function resetCode(){
+  challenge='';challengeExpiry=0;el('code-row').hidden=true;el('seat-code').required=false;
+  el('seat-code').value='';el('handle').readOnly=false;el('join').querySelector('span').textContent='Request seat code';
+}
+function groupKey(row){return JSON.stringify([row.mission,row.settings]);}
+function groupLabel(row){
+  const [seconds,strikes,front]=row.settings.split('/');
+  return (row.label||row.mission)+' · '+Math.floor(seconds/60)+':'+String(Number(seconds)%60).padStart(2,'0')+' · '+strikes+' strikes'+(front==='True'?' · front face':'');
+}
+function showTimes(){
+  const group=el('mission').value;
+  const items=scoreRows.filter(row=>groupKey(row)===group).sort((a,b)=>a.elapsedMs-b.elapsedMs).slice(0,10).map(row=>{
+    const li=document.createElement('li'),time=document.createElement('time');
+    const ms=Math.round(row.elapsedMs),sec=Math.floor(ms/1000);
+    time.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+'.'+String(Math.floor(ms%1000/10)).padStart(2,'0');
+    li.append(document.createTextNode(row.handle),time);return li;
+  });
+  el('scores').replaceChildren(...items);
+}
+async function refreshTimes(){
+  if(!invited)return;
+  try{
+    await getGateway();
+    const response=await post('/scores');if(response.status===403){el('scores-note').textContent='Verify your seat to see recorded times.';el('scores').replaceChildren();el('mission-label').hidden=true;return;}if(!response.ok)throw Error();
+    const data=await response.json();scoreRows=data.rows;
+    const previous=el('mission').value,groups=new Map(scoreRows.map(row=>[groupKey(row),groupLabel(row)]));
+    const options=[...groups].sort((a,b)=>a[1].localeCompare(b[1])).map(([key,label])=>new Option(label,key));
+    el('mission').replaceChildren(...options);
+    if(groups.has(previous))el('mission').value=previous;
+    el('mission-label').hidden=!groups.size;
+    el('scores-note').textContent=data.error?'The host cannot read game records right now.':groups.size?'Best recorded time per handle.':'No recorded defusals yet. The game can save results when the next round starts.';showTimes();
+  }catch{el('scores-note').textContent='Times are unavailable while the game host is offline.';}
+}
+el('mission').onchange=showTimes;
+if(invited)el('handle').value=localStorage.getItem('defuser-handle')||'';
+el('edit-request').onclick=()=>{resetCode();say('Standby');el('handle').focus();};
+
 const say=text=>{statusText.textContent=text;};
-if(!/^[\w-]{43}$/.test(key||'')){
+if(!invited){
+  el('handle').disabled=true;
   el('join').disabled=true;say('Ask the host for your private invitation.');
   el('help').innerHTML='Experts can find the manual on <a href="/">pwn2win.com</a>.';
 }
 function targetSize(){
   if(resolution.value!=='auto')return resolution.value;
-  const dpr=Math.min(devicePixelRatio||1,2), w=Math.max(1,el('stage').clientWidth)*dpr,h=Math.max(1,innerHeight-134)*dpr;
+  const dpr=Math.min(devicePixelRatio||1,2), w=Math.max(1,el('stage').clientWidth)*dpr,h=Math.max(1,el('stage').clientHeight)*dpr;
   const cost=s=>{const [x,y]=s.split('x').map(Number);return Math.abs(Math.log(x/w))+Math.abs(Math.log(y/h));};
   return sizes.reduce((best,s)=>cost(s)<cost(best)?s:best);
 }
@@ -50,17 +101,35 @@ setInterval(()=>{if(buttons)pointer();},500);
 function end(){
   active=false;buttons=0;clearInterval(heartbeat);clearTimeout(retryControl);clearTimeout(resizeTimer);
   ws?.close();player?.stop();player=undefined;applied='';resolution.disabled=true;
-  el('join').disabled=false;el('leave').disabled=true;el('sound').disabled=true;el('dimensions').textContent='';
+  resetCode();el('role').textContent='Defuser';el('join').disabled=!invited;el('leave').disabled=true;el('sound').disabled=true;el('dimensions').textContent='';
 }
-el('join').onclick=async()=>{
-  el('join').disabled=true;say('Connecting…');
+el('admission').onsubmit=async event=>{
+  event.preventDefault();if(!invited||active||el('join').disabled)return;
+  const handle=el('handle').value.trim();
+  if(!handle){el('handle').focus();return;}
+  el('join').disabled=true;
   try{
-    const conf=await fetch('endpoint.json',{cache:'no-store',redirect:'error'}).then(r=>r.json());
-    const endpoint=new URL(conf.origin);
-    if(endpoint.protocol!=='https:'||!(/^[a-z0-9-]+\.trycloudflare\.com$/.test(endpoint.hostname)||endpoint.hostname==='defuse.hakc.dev')||endpoint.origin!==conf.origin)throw Error('Invalid event endpoint');
-    gateway=endpoint.origin;
-    const joined=await post('/join');if(!joined.ok)throw Error(joined.status===409?'Another defuser holds the seat':joined.status===403?'Ask the host for a current invitation.':'Game host unavailable');
-    active=true;el('leave').disabled=false;el('sound').disabled=false;
+    await getGateway();
+    if(challenge && Date.now()>=challengeExpiry)resetCode();
+    if(!challenge){
+      say('Requesting a code…');
+      const r=await post('/seat-code',{handle});
+      if(!r.ok)throw Error(await r.text()||'Could not request a seat code.');
+      const result=await r.json();
+      challenge=result.challengeId;challengeExpiry=result.expiresAt;
+      el('handle').readOnly=true;el('code-row').hidden=false;el('seat-code').required=true;
+      el('join').querySelector('span').textContent='Join with sound';
+      say('Ask the host for the code sent for '+handle+'.');
+      el('join').disabled=false;el('seat-code').focus();return;
+    }
+    say('Checking seat code…');
+    const joined=await post('/join',{handle,challengeId:challenge,code:el('seat-code').value});
+    if(!joined.ok){
+      if([404,410,429].includes(joined.status))resetCode();
+      throw Error(await joined.text()||'Could not verify the code.');
+    }
+    localStorage.setItem('defuser-handle',handle);el('seat-code').value='';
+    active=true;el('role').textContent='Defuser · '+handle;refreshTimes();el('leave').disabled=false;el('sound').disabled=false;
     const r=await post('/modes');if(!r.ok)throw Error('Game host unavailable');
     sizes=(await r.text()).split(',').filter(s=>/^\d{3,4}x\d{3,4}$/.test(s));resolution.length=1;
     for(const mode of sizes)resolution.add(new Option(mode.replace('x',' × '),mode));
@@ -71,22 +140,29 @@ el('join').onclick=async()=>{
     player=new GameMediaPlayer(video,{url:gateway+'/media',headers:()=>headers,onStatus:say});
     player.quality=quality.value;
     player.start();
-  }catch(e){if(active)await post('/leave').catch(()=>{});end();say(e.message||'Could not reach the host');}
+  }catch(e){
+    if(active){await post('/leave').catch(()=>{});end();}
+    else el('join').disabled=!invited;
+    say(e.message||'Could not reach the host');
+  }
 };
-el('leave').onclick=async()=>{end();try{await post('/leave');}finally{say('Seat released');}};
+el('leave').onclick=async()=>{end();try{await post('/leave');}finally{say('Seat released');refreshTimes();}};
+setInterval(()=>{if(active&&!document.hidden)refreshTimes();},20000);
 quality.onchange=()=>player?.setQuality(quality.value);
 resolution.onchange=()=>{localStorage.setItem('kt-resolution',resolution.value);resize(true).catch(e=>say(e.message));};
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(resolution.value==='auto')resize(true).catch(e=>say(e.message));},500);});
-el('sound').onclick=async()=>{if(video.paused){video.muted=false;await video.play();}else video.muted=!video.muted;el('sound').textContent=video.muted?'Enable sound':'Mute game';};
-video.onplaying=()=>{el('sound').textContent=video.muted?'Enable sound':'Mute game';};
+function soundLabel(){
+  const enable=video.muted||video.paused;
+  icon('sound',enable?'Enable game sound':'Mute game',enable?'muted':'volume');
+}
+el('sound').onclick=async()=>{if(video.paused){video.muted=false;await video.play();}else video.muted=!video.muted;soundLabel();};
+video.onplaying=soundLabel;
 video.onresize=()=>{if(video.videoWidth)el('dimensions').textContent=video.videoWidth+' × '+video.videoHeight;};
 const defaultHelp=el('help').textContent;
-el('right').onclick=e=>{
-  release();rightMode=!rightMode;
-  e.currentTarget.setAttribute('aria-pressed',String(rightMode));
-  e.currentTarget.textContent='Right mouse mode: '+(rightMode?'on':'off');
-  el('help').textContent=rightMode?'Drag with one finger or the left mouse button to rotate. Turn this mode off to press buttons again.':defaultHelp;
+el('right').onchange=()=>{
+  release();rightMode=el('right').checked;
+  if(invited)el('help').textContent=rightMode?'Drag with one finger or the left mouse button to rotate. Turn this off to press buttons again.':defaultHelp;
 };
 el('fullscreen').hidden=!document.fullscreenEnabled;
 el('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-document.addEventListener('fullscreenchange',()=>{el('fullscreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen';});
+document.addEventListener('fullscreenchange',()=>icon('fullscreen',document.fullscreenElement?'Exit full screen':'Full screen',document.fullscreenElement?'collapse':'expand'));

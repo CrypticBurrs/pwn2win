@@ -6,6 +6,9 @@ const crypto = require('node:crypto');
 const readline = require('node:readline');
 const {spawn} = require('node:child_process');
 const {WebSocketServer,createWebSocketStream} = require('ws');
+const {createSeatCodeService} = require('./seat-code.cjs');
+const {sendSeatMail} = require('./seat-mail.cjs');
+const {createScores} = require('./scores.cjs');
 const {createMediaStream} = require('./media/stream.cjs');
 
 const [pid, executable, inviteFile, keepInvite] = process.argv.slice(2);
@@ -13,6 +16,21 @@ const origin = 'https://pwn2win.com';
 const prefix = origin+'/defuse/#';
 const previous = keepInvite==='keep' && fs.existsSync(inviteFile) ? fs.readFileSync(inviteFile,'utf8').trim() : '';
 const key = previous.startsWith(prefix) && /^[\w-]{43}$/.test(previous.slice(prefix.length)) ? previous.slice(prefix.length) : crypto.randomBytes(32).toString('base64url');
+const challenges=createSeatCodeService({sendMail:sendSeatMail});
+const inviteId=crypto.createHash('sha256').update(key).digest('hex');
+const gameData=path.resolve(process.env.LOCALAPPDATA,'../LocalLow/Steel Crate Games/Keep Talking and Nobody Explodes');
+const scores=createScores({logFile:path.join(gameData,'output_log.txt'),recordsFile:path.join(gameData,'records.xml'),storeFile:path.join(__dirname,'event-scores.json')});
+const scoreAccess=new Map();
+const scoreTTL=4*60*60*1000;
+async function readRequest(req){
+  let length=0;const chunks=[];
+  for await(const chunk of req){length+=chunk.length;if(length>1024)throw Object.assign(Error('Request too large'),{status:413});chunks.push(chunk);}
+  try{
+    const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    if(body && typeof body==='object' && !Array.isArray(body))return body;
+  }catch{}
+  throw Object.assign(Error('A handle and host approval are required.'),{status:400});
+}
 const child = spawn(path.join(__dirname,'GameWindow.exe'),[pid,executable],{windowsHide:true,stdio:['pipe','pipe','ignore']});
 const media=createMediaStream({ffmpegPath:path.join(__dirname,'media','ffmpeg.exe'),audioPath:path.join(__dirname,'audio','bin','process-audio.exe'),capturePath:path.join(__dirname,'media','WindowFrames.exe')});
 const waiting=[];
@@ -25,10 +43,15 @@ function command(line){
 let guest='',lastSeen=0,socket;
 const timeout=20000;
 function leave(){
+  if(guest)scores.leave(guest);
   guest='';socket?.close();socket=undefined;media.stop();
   return command('restore');
 }
 setInterval(()=>{if(guest && Date.now()-lastSeen>timeout)leave();},2000).unref();
+setInterval(()=>{
+  scores.poll();
+  for(const [id,until] of scoreAccess)if(until<=Date.now())scoreAccess.delete(id);
+},1000).unref();
 const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store, no-transform');
   res.setHeader('Referrer-Policy','no-referrer');
@@ -47,21 +70,39 @@ const server=http.createServer(async(req,res)=>{
   if(req.headers.authorization!=='Bearer '+key)return send(403,'Private invitation required');
   const id=req.headers['x-session'];
   if(typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id))return send(400,'Invalid session');
-  if(req.method==='POST' && req.url==='/join'){
-    if(guest && guest!==id)return send(409,'Another defuser holds the seat');
-    guest=id;lastSeen=Date.now();return send(200,'ok');
-  }
-  if(id!==guest)return send(409,'Seat expired');
-  lastSeen=Date.now();
   try{
     if(req.method!=='POST')return send(405);
+    if(req.url==='/seat-code' || req.url==='/join'){
+      const data=await readRequest(req);
+      if(guest)return send(409,'Another defuser holds the seat.');
+      const binding={sessionId:id,inviteId,handle:data.handle};
+      if(req.url==='/seat-code'){
+        const result=await challenges.issue(binding);
+        return send(200,JSON.stringify(result));
+      }
+      challenges.verify({...binding,challengeId:data.challengeId,code:data.code});
+      scores.assign(id,data.handle);
+      guest=id;lastSeen=Date.now();scoreAccess.set(id,lastSeen+scoreTTL);
+      return send(200,'ok');
+    }
+    if(req.url==='/scores'){
+      if((scoreAccess.get(id)||0)<=Date.now())return send(403);
+      return send(200,JSON.stringify(scores.snapshot()));
+    }
+    if(id!==guest)return send(409,'Seat expired');
+    lastSeen=Date.now();
     if(req.url==='/heartbeat')return send(200,'ok');
     if(req.url==='/leave'){await leave();return send(200,'ok');}
     if(req.url==='/modes')return send(200,await command('modes'));
     const m=/^\/size\/(\d{3,4}x\d{3,4})$/.exec(req.url);
     if(m){const v=await command('size '+m[1]);return send(v==='ok'?200:409,v);}
     return send(404);
-  }catch{if(!res.headersSent)send(503,'Game stream unavailable');else res.destroy();}
+  }catch(error){
+    if(res.headersSent){res.destroy();return;}
+    if(error.retryAfter)res.setHeader('Retry-After',String(error.retryAfter));
+    if(Number.isInteger(error.status))return send(error.status,error.message);
+    send(503,'Game host unavailable');
+  }
 });
 const wss=new WebSocketServer({noServer:true,maxPayload:256,perMessageDeflate:false});
 server.on('upgrade',(req,stream,head)=>{
