@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Defuser | pwn2win</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111319;color:#faf6ee;font:16px/1.45 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:12px}header,footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px}h1{font-size:20px;margin:0 auto 0 0}button{font:inherit;background:#292e39;color:inherit;border:1px solid #647084;border-radius:6px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#804812}#stage{display:grid;place-items:center;margin:10px 0;background:#08090c;min-height:160px}img{display:block;max-width:100%;max-height:calc(100dvh - 128px);width:auto;height:auto;touch-action:none;user-select:none}p{margin:0}#status{color:#eac486}button:focus-visible{outline:3px solid #ffd878}
+</style>
+<main><header><h1>Keep Talking and Nobody Explodes</h1><span id="status" role="status">Connecting…</span><button id="leave">Leave seat</button></header>
+<div id="stage"><img id="screen" draggable="false" alt="Live game window"></div>
+<footer><button id="right" aria-pressed="false">Right mouse mode</button><p>Click to interact. Hold and drag to move. Use right mouse mode for a right-click or right-drag on a trackpad or touchscreen.</p></footer></main>
+<script>
+'use strict';
+const screenImage=document.querySelector('#screen'), statusText=document.querySelector('#status');
+const key=location.hash.slice(1)||sessionStorage.getItem('invite');
+if(location.hash){sessionStorage.setItem('invite',key);history.replaceState(null,'',location.pathname);}
+const headers={Authorization:'Bearer '+key,'X-Session':crypto.randomUUID()};
+let active=true, connected=false, rightMode=false, buttons=0, position=null, previousURL;
+const post=url=>fetch(url,{method:'POST',headers,cache:'no-store'});
+if(!key){active=false;statusText.textContent='Ask the host for your private defuser link.';}
+async function frames(){
+  while(active){
+    try{
+      const response=await post('/frame');
+      if(!active)break;
+      if(response.ok){
+        const blob=await response.blob();if(!active)break;
+        const url=URL.createObjectURL(blob);
+        screenImage.src=url;
+        if(previousURL)URL.revokeObjectURL(previousURL);previousURL=url;
+        statusText.textContent='Connected';connected=true;
+      }else{
+        connected=false;screenImage.removeAttribute('src');
+        statusText.textContent=response.status===409?'Another defuser holds the seat':response.status===403?'This invitation is invalid':'Waiting for the host to focus the game';
+        if(response.status===403)active=false;
+      }
+    }catch{if(!active)break;connected=false;screenImage.removeAttribute('src');statusText.textContent='Reconnecting…';}
+    await new Promise(r=>setTimeout(r,connected?45:900));
+  }
+}
+const frameLoop=frames();
+const queue=[];
+let sending=false;
+function pointer(move){
+  if(!position || !connected || !active)return;
+  const url='/pointer/'+position.join('/')+'/'+buttons;
+  if(move && queue.at(-1)?.move)queue.pop();
+  queue.push({url,move});drain();
+}
+async function drain(){
+  if(sending)return;sending=true;
+  try{while(queue.length&&active)await post(queue.shift().url);}
+  catch{queue.length=0;}finally{sending=false;}
+}
+function locate(e){
+  const r=screenImage.getBoundingClientRect();
+  position=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(n=>Math.round(Math.max(0,Math.min(1,n))*10000));
+}
+screenImage.oncontextmenu=e=>e.preventDefault();
+screenImage.onpointerdown=e=>{if(!e.isPrimary || e.button>2 || e.button===1)return;e.preventDefault();locate(e);screenImage.setPointerCapture(e.pointerId);buttons=rightMode?2:e.buttons&3;pointer(false);};
+screenImage.onpointermove=e=>{if(e.isPrimary){locate(e);pointer(true);}};
+screenImage.onpointerup=e=>{if(e.isPrimary){locate(e);buttons=0;pointer(false);}};
+function release(){buttons=0;pointer(false);}
+screenImage.onpointercancel=release;window.addEventListener('blur',release);
+setInterval(()=>{if(buttons)pointer(true);},500);
+document.querySelector('#right').onclick=e=>{rightMode=!rightMode;e.currentTarget.setAttribute('aria-pressed',rightMode);};
+document.querySelector('#leave').onclick=async()=>{active=false;queue.length=0;try{await frameLoop;while(sending)await new Promise(r=>setTimeout(r,25));await post('/leave');}finally{sessionStorage.removeItem('invite');screenImage.removeAttribute('src');statusText.textContent='Seat released';}};
+</script></html>
