@@ -28,12 +28,16 @@ class GameWindow {
     }
     static string Handle(string command) {
         if (command == "release") { Release(); return "ok"; }
+        if (command == "restore") {Release(); DisplayModes.Restore(); return "ok";}
+        if (command == "modes") return DisplayModes.Available();
+        game.Refresh();
         var win = game.MainWindowHandle;
         Rectangle rect;
         if (game.HasExited || win == IntPtr.Zero || GetForegroundWindow() != win ||
             !GetClientRect(win, out rect) || rect.Width < 1 || rect.Height < 1) {
             Release(); return "paused";
         }
+        if (command.StartsWith("size ")) { Release(); return DisplayModes.Set(command.Substring(5)); }
         if (command == "frame") {
             using (var bitmap = new Bitmap(rect.Width,rect.Height))
             using (var g = Graphics.FromImage(bitmap)) {
@@ -69,7 +73,7 @@ class GameWindow {
                 while ((line=Console.ReadLine())!=null) {
                     lock(sync) { try {Console.WriteLine(Handle(line));} catch {Release();Console.WriteLine("paused");} }
                 }
-            } finally {lock(sync) Release();}
+            } finally {lock(sync) {Release();DisplayModes.Restore();}}
         }
         return 0;
     }

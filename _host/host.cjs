@@ -19,6 +19,7 @@ function command(line) {
 }
 let guest = '', lastSeen = 0;
 const sessionTimeout = 15000;
+setInterval(()=>{if(guest && Date.now()-lastSeen>=sessionTimeout){guest='';command('restore');}},2000).unref();
 const server = http.createServer(async (req,res) => {
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
@@ -39,7 +40,13 @@ const server = http.createServer(async (req,res) => {
     if(frame.length<20) return send(503,'Game window paused');
     return send(200,Buffer.from(frame,'base64'),'image/jpeg');
   }
-  if (req.url==='/leave') {await command('release');guest='';return send(200,'ok');}
+  if (req.url==='/leave') {guest='';await command('restore');return send(200,'ok');}
+  if (req.url==='/modes') return send(200, await command('modes'));
+  const mode=/^\/size\/(\d{3,4}x\d{3,4})$/.exec(req.url);
+  if(mode) {
+    const result=await command('size '+mode[1]);
+    return send(result==='ok'?200:409,result);
+  }
   const match=/^\/pointer\/(\d{1,5})\/(\d{1,5})\/([0-3])$/.exec(req.url);
   if (!match || Number(match[1])>10000 || Number(match[2])>10000) return send(400,'Invalid control');
   const result=await command('pointer '+match.slice(1).join(' '));
