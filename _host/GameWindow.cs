@@ -1,15 +1,12 @@
 using System;
 using System.Drawing;
-using System.Drawing.Imaging;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
 // Only the verified game process can receive pointer input or supply pixels.
 class GameWindow {
-    [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr hwnd, IntPtr dc, uint flags);
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hwnd, out Rectangle bounds);
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr hwnd, ref Point point);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
@@ -38,19 +35,7 @@ class GameWindow {
             Release(); return "paused";
         }
         if (command.StartsWith("size ")) { Release(); return DisplayModes.Set(command.Substring(5)); }
-        if (command == "frame") {
-            using (var bitmap = new Bitmap(rect.Width,rect.Height))
-            using (var g = Graphics.FromImage(bitmap)) {
-                var dc = g.GetHdc();
-                bool ok;
-                try { ok = PrintWindow(win,dc,3); } finally { g.ReleaseHdc(dc); }
-                if (!ok) return "paused";
-                using (var bytes = new MemoryStream()) {
-                    bitmap.Save(bytes, ImageFormat.Jpeg);
-                    return Convert.ToBase64String(bytes.ToArray());
-                }
-            }
-        }
+        if (command == "view") return win.ToInt64()+" "+rect.Width+"x"+rect.Height;
         var parts = command.Split(' ');
         if (parts.Length != 4) return "invalid";
         int x = int.Parse(parts[1]), y = int.Parse(parts[2]), buttons = int.Parse(parts[3]);

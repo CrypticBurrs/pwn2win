@@ -1,13 +1,25 @@
 # Run from the host's interactive Windows account. Running again rotates the private link.
+param([switch]$KeepInvite)
 $ErrorActionPreference='Stop'
 $dir=Join-Path $env:LOCALAPPDATA 'HAKC\Defuser'
 $exe='F:\Steam\steamapps\common\Keep Talking and Nobody Explodes\ktane.exe'
 $process=Get-Process ktane -ErrorAction Stop | Where-Object { $_.Path -eq $exe } | Select-Object -First 1
 if (!$process) { throw 'Launch Keep Talking and Nobody Explodes in Steam first.' }
 [void](New-Item -ItemType Directory -Path $dir -Force)
-foreach ($file in 'GameWindow.cs','DisplayModes.cs','guest.html','host.cjs') {
+foreach ($file in 'GameWindow.cs','DisplayModes.cs','host.cjs') {
     if ((Join-Path $PSScriptRoot $file) -ne (Join-Path $dir $file)) { Copy-Item (Join-Path $PSScriptRoot $file) $dir -Force }
 }
+if($PSScriptRoot -ne $dir) {
+    Copy-Item "$PSScriptRoot\media","$PSScriptRoot\audio" $dir -Recurse -Force
+    Copy-Item "$PSScriptRoot\package.json","$PSScriptRoot\package-lock.json" $dir -Force
+}
+if(!(Test-Path "$dir\node_modules\ws\package.json")){
+    & 'C:\Program Files\nodejs\npm.cmd' ci --prefix $dir --ignore-scripts --omit=dev
+    if($LASTEXITCODE){throw 'Could not install the control socket dependency'}
+}
+if(!(Test-Path "$dir\media\ffmpeg.exe")){& "$dir\media\install-ffmpeg.ps1" -Destination "$dir\media"}
+if(!(Test-Path "$dir\audio\bin\process-audio.exe")){& "$dir\audio\build.ps1"}
+if(!(Test-Path "$dir\media\WindowFrames.exe")){& "$dir\media\build.ps1"}
 $server=Join-Path $dir 'host.cjs'
 $old=Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like ('*"' + $server + '"*') }
 foreach($item in $old) { Stop-Process -Id $item.ProcessId -ErrorAction Stop }
@@ -18,11 +30,17 @@ if (!(Test-Path $binary) -or (Get-ChildItem "$dir\*.cs" | Sort-Object LastWriteT
     if($LASTEXITCODE) {throw 'Game window helper could not compile'}
 }
 $privateFile=Join-Path $dir 'invite.txt'
-if(Test-Path $privateFile){Remove-Item -LiteralPath $privateFile}
-$argsList='"'+$server+'" '+$process.Id+' "'+$exe+'" https://hakc23dev.tail52de16.ts.net "'+$privateFile+'"'
+
+$argsList='"'+$server+'" '+$process.Id+' "'+$exe+'" "'+$privateFile+'"'
 $shell=New-Object -ComObject WScript.Shell
 [void]$shell.AppActivate($process.Id)
-Start-Process 'C:\Program Files\nodejs\node.exe' -ArgumentList $argsList -WorkingDirectory $dir -WindowStyle Hidden
-for($i=0;$i -lt 30 -and !(Test-Path $privateFile);$i++){Start-Sleep -Milliseconds 200}
-if(!(Test-Path $privateFile)){throw 'Gateway did not create an invitation. Check that port 41983 is available.'}
+if($KeepInvite){$argsList+=' keep'}
+$started=[DateTime]::UtcNow
+$node=Start-Process -PassThru 'C:\Program Files\nodejs\node.exe' -ArgumentList $argsList -WorkingDirectory $dir -WindowStyle Hidden
+for($i=0;$i -lt 40;$i++){
+    if($node.HasExited){throw 'Gateway exited before becoming ready.'}
+    if((Test-Path $privateFile) -and (Get-Item $privateFile).LastWriteTimeUtc -ge $started){break}
+    Start-Sleep -Milliseconds 200
+}
+if(!(Test-Path $privateFile) -or (Get-Item $privateFile).LastWriteTimeUtc -lt $started){throw 'Gateway did not create an invitation.'}
 Write-Output "Private invitation saved to $privateFile"

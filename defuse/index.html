@@ -1,9 +1,13 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>Defuser invitation | pwn2win</title>
-<p>Open the private defuser link from your event host. Experts can find the manual on <a href="/">pwn2win.com</a>.</p>
-<script>
-if (/^#[A-Za-z0-9_-]{43}$/.test(location.hash)) {
-  location.replace('https://hakc23dev.tail52de16.ts.net/' + location.hash);
-}
-</script></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Defuser | pwn2win</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111319;color:#faf6ee;font:16px/1.45 system-ui,sans-serif}main{padding:12px}header,footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px}h1{font-size:20px;margin:0 auto 0 0}button,select{font:inherit;background:#292e39;color:inherit;border:1px solid #647084;border-radius:6px;padding:6px 10px;cursor:pointer}button:disabled,select:disabled{opacity:.55}button[aria-pressed=true]{background:#804812}#stage{display:grid;place-items:center;margin:10px 0;background:#08090c;min-height:180px}video{display:block;max-width:100%;max-height:calc(100dvh - 134px);touch-action:none;user-select:none}p{margin:0}#status{color:#eac486}button:focus-visible,select:focus-visible{outline:3px solid #ffd878}a{color:#ffd878}
+</style></head><body>
+<main><header><h1>Keep Talking and Nobody Explodes</h1><span id="status" role="status">Ready</span><button id="join">Join with sound</button><button id="leave" disabled>Leave seat</button></header>
+<div id="stage"><video id="screen" playsinline aria-label="Live game window"></video></div>
+<footer><label>Game resolution <select id="resolution" disabled><option value="auto">Auto</option></select></label>
+<label>Stream quality <select id="quality"><option value="720p">720p</option><option value="540p">540p</option><option value="1080p">1080p</option><option value="native">Native</option></select></label>
+<button id="sound" disabled>Mute game</button><button id="right" aria-pressed="false">Right mouse mode</button><button id="fullscreen">Full screen</button><small id="dimensions"></small></footer>
+<p id="help">Click to interact. Right-click and drag to rotate. On a trackpad or touchscreen, turn on right mouse mode.</p>
+</main><script src="player.js"></script><script src="defuser.js"></script></body></html>
