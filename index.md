@@ -19,3 +19,7 @@ To switch defusers, the host disconnects the previous player from Remote Play To
 
 ## Looking for puzzles?
 [Check them out here](https://github.com/23isreal) 
+
+## [Looking for hakc.codes?](https://hakc.codes/)
+
+[![Strike: Keep Talking and Nobody Explodes](strike.png)](https://hakc.codes/)
