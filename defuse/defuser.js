@@ -59,7 +59,8 @@ el('edit-request').onclick=()=>{resetCode();say('Standby');el('handle').focus();
 
 const say=text=>{statusText.textContent=text;};
 if(!invited){
-  el('handle').disabled=true;
+  el('admission').hidden=true;
+  document.querySelector('.seat-info').textContent='Open the private defuser link from your host to enter your handle and request a seat code.';
   el('join').disabled=true;say('Ask the host for your private invitation.');
   el('help').innerHTML='Experts can find the manual on <a href="/">pwn2win.com</a>.';
 }
