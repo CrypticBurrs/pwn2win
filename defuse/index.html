@@ -8,6 +8,6 @@
 <div id="stage"><video id="screen" playsinline aria-label="Live game window"></video></div>
 <footer><label>Resolution <select id="resolution" disabled><option value="auto">Auto</option></select></label>
 <label>Stream quality <select id="quality"><option value="720p">720p</option><option value="540p">540p</option><option value="1080p">1080p</option><option value="native">Native</option></select></label>
-<button id="sound" disabled>Mute game</button><button id="right" aria-pressed="false">Right mouse mode</button><button id="fullscreen">Full screen</button><small id="dimensions"></small></footer>
-<p id="help">Click to interact. Right-click and drag to rotate. On a trackpad or touchscreen, turn on right mouse mode.</p>
+<button id="sound" disabled>Mute game</button><button id="right" aria-pressed="false" aria-describedby="help">Right mouse mode: off</button><button id="fullscreen">Full screen</button><small id="dimensions"></small></footer>
+<p id="help">Click or tap to interact. Hold the right mouse button and drag to rotate. Without a right button, turn on right mouse mode.</p>
 </main><script src="player.js"></script><script src="defuser.js"></script></body></html>

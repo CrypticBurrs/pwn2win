@@ -7,7 +7,7 @@ window.GameMediaPlayer = class GameMediaPlayer {
   stop() {
     ++this.generation; clearTimeout(this.retry);
     if (this.socket) {this.socket.onclose = null;this.socket.onerror = null;this.socket.close();this.socket = null;}
-    this.video.pause(); this.video.removeAttribute('src'); this.video.load();
+    this.video.playbackRate = 1; this.video.pause(); this.video.removeAttribute('src'); this.video.load();
     if (this.objectURL) URL.revokeObjectURL(this.objectURL);
     this.objectURL = null;
   }
@@ -32,19 +32,26 @@ window.GameMediaPlayer = class GameMediaPlayer {
       if (generation !== this.generation) return;
       let buffer;
       try {buffer = source.addSourceBuffer(mime);} catch {fail('Video decoder unavailable');return;}
-      const queue = [];let queued = 0, started = false, lastSeek = 0;
+      const queue = [];let queued = 0, started = false, behindSince = 0;
       const pump = () => {
         if (failed || generation !== this.generation || buffer.updating) return;
         try {
           if (buffer.buffered.length) {
             const start = buffer.buffered.start(0), end = buffer.buffered.end(buffer.buffered.length - 1);
             const lag = end - video.currentTime;
-            // Catch up gently for small jitter. Skip stale video after a larger stall.
-            if (started && lag > 0.65 && performance.now()-lastSeek > 1200) {
-              video.currentTime=Math.max(start,end-0.20);lastSeek=performance.now();
+            // Ordinary fragment arrivals move the live edge in jumps. Keep audio at
+            // its recorded speed; recover only from a sustained, multi-second backlog.
+            if (started && !video.paused && lag > 2) {
+              if (!behindSince) behindSince=performance.now();
+              if (performance.now()-behindSince > 1500) {
+                video.currentTime=Math.max(start,end-0.32);
+                behindSince=0;
+              }
+            } else { behindSince=0; }
+            if (!started && end-start >= 0.32) {
+              started=true;
+              video.play().catch(()=>this.onStatus('Tap the sound button to start playback.'));
             }
-            video.playbackRate=started && lag>0.35 ? 1.08 : 1;
-            if (!started && end - start >= 0.2) {started = true;video.play().catch(() => this.onStatus('Tap the game to enable playback and sound.'));}
             if (video.currentTime > 8 && start < video.currentTime - 6) {buffer.remove(0,video.currentTime - 5);return;}
           }
           const chunk = queue.shift();

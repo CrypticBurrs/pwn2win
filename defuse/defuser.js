@@ -80,7 +80,13 @@ window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setT
 el('sound').onclick=async()=>{if(video.paused){video.muted=false;await video.play();}else video.muted=!video.muted;el('sound').textContent=video.muted?'Enable sound':'Mute game';};
 video.onplaying=()=>{el('sound').textContent=video.muted?'Enable sound':'Mute game';};
 video.onresize=()=>{if(video.videoWidth)el('dimensions').textContent=video.videoWidth+' × '+video.videoHeight;};
-el('right').onclick=e=>{rightMode=!rightMode;e.currentTarget.setAttribute('aria-pressed',rightMode);};
+const defaultHelp=el('help').textContent;
+el('right').onclick=e=>{
+  release();rightMode=!rightMode;
+  e.currentTarget.setAttribute('aria-pressed',String(rightMode));
+  e.currentTarget.textContent='Right mouse mode: '+(rightMode?'on':'off');
+  el('help').textContent=rightMode?'Drag with one finger or the left mouse button to rotate. Turn this mode off to press buttons again.':defaultHelp;
+};
 el('fullscreen').hidden=!document.fullscreenEnabled;
 el('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 document.addEventListener('fullscreenchange',()=>{el('fullscreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen';});
