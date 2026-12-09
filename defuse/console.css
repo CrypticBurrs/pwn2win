@@ -21,3 +21,24 @@ button:enabled:hover,select:enabled:hover{filter:brightness(1.15)}:focus-visible
 @media(max-width:520px){main{width:calc(100% - 20px)}.console,.leader{border-radius:19px}#lobby{min-height:310px;grid-template-columns:minmax(0,1fr) 80px;gap:10px;padding:25px 15px}.art{align-self:start;padding-top:5px}h1{font-size:2.65rem}.intro{min-width:0}.toolbar{align-items:start}.toolbar label:not(.switch){align-items:start;flex-direction:column;gap:2px}.actions{margin-left:auto;align-self:end}.toolbar .switch{font-size:12px}.console-bar{padding-block:10px}#status{font-size:12px}.footnote{margin-bottom:16px}}@media(max-height:540px) and (orientation:landscape){.mast{min-height:36px}.console-bar{min-height:34px}.toolbar{padding-block:4px}#stage{--stage-height:max(160px,calc(100dvh - 132px))}}
 .text-action{border:0;padding:4px 0;background:none;color:var(--mint);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .seat-info{margin-top:12px;color:#b7cdc3;font-size:14px}.brand-logo{display:none;object-fit:contain;margin-right:9px}main:has(#leave:not(:disabled)) .brand-logo{display:block}main:has(#leave:not(:disabled)) .wordmark svg{display:none}
+
+
+html:has(#leave:enabled),body:has(#leave:enabled){overflow:hidden;overscroll-behavior:none}
+main:has(#leave:enabled){position:fixed;inset:0;width:100%;height:100dvh;padding:0}
+main:has(#leave:enabled) .mast{display:none}
+.console:has(#leave:enabled){position:relative;width:100%;height:100%;border:0;border-radius:0}
+.console:has(#leave:enabled) #stage{height:100%;min-height:0;overflow:hidden;display:block}
+.console:has(#leave:enabled) #screen{width:100%;height:100%;max-height:none;object-fit:fill}
+#menu,#shade,#rail{position:absolute}
+#menu{z-index:2;top:max(.65rem,env(safe-area-inset-top));left:max(.65rem,env(safe-area-inset-left));width:40px;height:40px;display:grid;place-items:center;padding:0;background:#162422d9}
+#shade{inset:0;z-index:3;width:100%;height:100%;padding:0;border:0;border-radius:0;background:#06111160}
+#rail{z-index:4;inset:0 auto 0 0;width:min(22rem,92vw);background:#142020;padding:16px;box-shadow:8px 0 32px #0006;overflow-y:auto;overscroll-behavior:contain}
+#rail .console-bar,#rail .toolbar,#rail .selects,#rail .actions{flex-wrap:wrap;gap:8px}
+#rail .console-bar,#rail .toolbar{padding:14px 0;background:none}
+#rail .footnote{display:block}#rail .leader{padding:12px}
+#stage.aiming #screen{cursor:zoom-in}
+#stage.magnified #screen{transform:scale(2)}
+#zoom[aria-pressed=true]{border-color:var(--mint)}
+#lobby-status:empty{display:none}
+
+#play-sound{position:absolute;z-index:2;top:.65rem;right:.65rem}

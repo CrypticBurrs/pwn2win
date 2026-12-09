@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0d1919"><title>Defuser console | pwn2win</title>
-<link rel="icon" href="../strike.png"><link rel="stylesheet" href="console.css"></head><body>
+<link rel="icon" href="../strike.png"><link rel="stylesheet" href="console.css?v=play3"></head><body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="wave" viewBox="0 0 24 24"><path d="M3 12h3l3-8 5 16 3-8h4"/></symbol>
 <symbol id="volume" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9c2 1.5 2 4.5 0 6m3-9c4 3.5 4 8.5 0 12"/></symbol>
@@ -14,21 +14,26 @@
 <main>
 <header class="mast"><a class="wordmark" href="/" aria-label="pwn2win home"><img class="brand-logo" src="../strike.png" width="31" height="37" alt=""><svg aria-hidden="true"><use href="#wave"/></svg>pwn2win<span>.com</span></a><span class="mast-rule"></span><span class="role" id="role">Defuser</span></header>
 <section class="console" aria-label="Game console">
+<button type="button" id="play-sound" hidden>Enable sound</button>
+<button type="button" id="menu" aria-label="Game menu" aria-controls="rail" aria-expanded="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+<button id="shade" aria-label="Close game menu" hidden></button>
+<aside id="rail" aria-label="Game menu" hidden><button type="button" id="close-menu">Close menu</button>
 <div class="console-bar"><div class="game-name"><span class="lamp"></span>Keep Talking and Nobody Explodes</div><span id="status" role="status">Standby</span><button id="leave" disabled>Leave seat</button></div>
+<div class="toolbar"><div class="selects"><label>Resolution<select id="resolution" disabled><option value="auto">Auto</option></select></label>
+<label>Stream quality<select id="quality"><option value="720p">720p</option><option value="540p">540p</option><option value="1080p">1080p</option><option value="native">Native</option></select></label></div>
+<div class="actions"><button type="button" id="zoom" aria-pressed="false" disabled>Magnify</button>
+<button class="icon" id="sound" type="button" aria-label="Mute game" title="Mute game" disabled><svg aria-hidden="true"><use href="#volume"/></svg></button>
+<button class="icon" id="fullscreen" type="button" aria-label="Full screen" title="Full screen"><svg aria-hidden="true"><use href="#expand"/></svg></button></div></div><div class="footnote"><p id="help">Click or tap to interact. Use the mouse wheel to zoom in the game. Right-drag to rotate. For small controls, choose Magnify and tap a module.</p><small id="dimensions"></small></div>
+<section class="leader" aria-labelledby="scores-title"><div class="leader-head"><h2 id="scores-title"><svg aria-hidden="true"><use href="#clock"/></svg>Fastest defusals</h2><label id="mission-label" hidden>Mission <select id="mission"></select></label></div>
+<p id="scores-note">Verify your seat to see recorded times.</p><ol id="scores"></ol></section>
+</aside>
 <div id="stage"><video id="screen" playsinline aria-label="Live game window"></video>
 <div id="lobby"><div class="intro"><h1>Defuser console<span>.</span></h1>
-<p class="seat-info">Enter your handle and the six-digit code your host shared with the private link.</p>
+<p id="lobby-status" role="status"></p><p class="seat-info">Enter your handle and the six-digit code your host shared with the private link.</p>
 <form id="admission"><label for="handle">Defuser handle</label><input id="handle" name="handle" required minlength="2" maxlength="24" pattern="[A-Za-z0-9][A-Za-z0-9 _.\-]{1,23}" title="2 to 24 characters: letters, numbers, spaces, dots, underscores or hyphens. Begin with a letter or number." autocomplete="nickname" placeholder="Your handle" spellcheck="false">
 <div id="code-row"><label for="seat-code">Seat code from the host</label><input id="seat-code" name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Six-digit code"></div>
 <button class="primary" id="join" type="submit"><span>Join with sound</span><svg aria-hidden="true"><use href="#arrow"/></svg></button></form></div>
 <div class="art"><img src="../strike.png" width="1145" height="1374" alt="Strike: Keep Talking and Nobody Explodes"></div></div></div>
-<div class="toolbar"><div class="selects"><label>Resolution<select id="resolution" disabled><option value="auto">Auto</option></select></label>
-<label>Stream quality<select id="quality"><option value="720p">720p</option><option value="540p">540p</option><option value="1080p">1080p</option><option value="native">Native</option></select></label></div>
-<div class="actions"><label class="switch"><input type="checkbox" role="switch" id="right" aria-describedby="help"><span class="track" aria-hidden="true"></span>Drag to rotate</label>
-<button class="icon" id="sound" type="button" aria-label="Mute game" title="Mute game" disabled><svg aria-hidden="true"><use href="#volume"/></svg></button>
-<button class="icon" id="fullscreen" type="button" aria-label="Full screen" title="Full screen"><svg aria-hidden="true"><use href="#expand"/></svg></button></div></div>
+
 </section>
-<div class="footnote"><p id="help">Click or tap to interact. Right-drag to rotate, or turn on Drag to rotate for one-finger or left-button rotation.</p><small id="dimensions"></small></div>
-<section class="leader" aria-labelledby="scores-title"><div class="leader-head"><h2 id="scores-title"><svg aria-hidden="true"><use href="#clock"/></svg>Fastest defusals</h2><label id="mission-label" hidden>Mission <select id="mission"></select></label></div>
-<p id="scores-note">Verify your seat to see recorded times.</p><ol id="scores"></ol></section>
-</main><script src="player.js"></script><script src="defuser.js?v=seat-invite-2"></script></body></html>
+</main><script src="player.js?v=play3"></script><script src="defuser.js?v=play3"></script></body></html>
