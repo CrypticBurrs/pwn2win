@@ -8,7 +8,7 @@ let gateway='',active=false,ws,player,heartbeat,retryControl,resizeTimer;
 let sizes=[],applied='',rightMode=false,buttons=0,pos=null,moveFrame=0,changing=false,changeQueued=false;
 const post=(route,data)=>fetch(gateway+route,{method:'POST',headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',redirect:'error'});
 const invited=/^[\w-]{43}$/.test(key||'');
-let challenge='', challengeExpiry=0, scoreRows=[];
+let scoreRows=[];
 async function getGateway(){
   if(gateway)return;
   const response=await fetch('endpoint.json',{cache:'no-store',redirect:'error'});
@@ -19,10 +19,6 @@ async function getGateway(){
 function icon(id,label,symbol){
   const button=el(id);button.title=label;button.setAttribute('aria-label',label);
   button.querySelector('use').setAttribute('href','#'+symbol);
-}
-function resetCode(){
-  challenge='';challengeExpiry=0;el('code-row').hidden=true;el('seat-code').required=false;
-  el('seat-code').value='';el('handle').readOnly=false;el('join').querySelector('span').textContent='Request seat code';
 }
 function groupKey(row){return JSON.stringify([row.mission,row.settings]);}
 function groupLabel(row){
@@ -55,12 +51,12 @@ async function refreshTimes(){
 }
 el('mission').onchange=showTimes;
 if(invited)el('handle').value=localStorage.getItem('defuser-handle')||'';
-el('edit-request').onclick=()=>{resetCode();say('Standby');el('handle').focus();};
+
 
 const say=text=>{statusText.textContent=text;};
 if(!invited){
   el('admission').hidden=true;
-  document.querySelector('.seat-info').textContent='Open the private defuser link from your host to enter your handle and request a seat code.';
+  document.querySelector('.seat-info').textContent='Open the private defuser link from your host to enter your handle and seat code.';
   el('join').disabled=true;say('Ask the host for your private invitation.');
   el('help').innerHTML='Experts can find the manual on <a href="/">pwn2win.com</a>.';
 }
@@ -102,7 +98,7 @@ setInterval(()=>{if(buttons)pointer();},500);
 function end(){
   active=false;buttons=0;clearInterval(heartbeat);clearTimeout(retryControl);clearTimeout(resizeTimer);
   ws?.close();player?.stop();player=undefined;applied='';resolution.disabled=true;
-  resetCode();el('role').textContent='Defuser';el('join').disabled=!invited;el('leave').disabled=true;el('sound').disabled=true;el('dimensions').textContent='';
+  el('seat-code').value='';el('role').textContent='Defuser';el('join').disabled=!invited;el('leave').disabled=true;el('sound').disabled=true;el('dimensions').textContent='';
 }
 el('admission').onsubmit=async event=>{
   event.preventDefault();if(!invited||active||el('join').disabled)return;
@@ -111,22 +107,9 @@ el('admission').onsubmit=async event=>{
   el('join').disabled=true;
   try{
     await getGateway();
-    if(challenge && Date.now()>=challengeExpiry)resetCode();
-    if(!challenge){
-      say('Requesting a code…');
-      const r=await post('/seat-code',{handle});
-      if(!r.ok)throw Error(await r.text()||'Could not request a seat code.');
-      const result=await r.json();
-      challenge=result.challengeId;challengeExpiry=result.expiresAt;
-      el('handle').readOnly=true;el('code-row').hidden=false;el('seat-code').required=true;
-      el('join').querySelector('span').textContent='Join with sound';
-      say('Ask the host for the code sent for '+handle+'.');
-      el('join').disabled=false;el('seat-code').focus();return;
-    }
     say('Checking seat code…');
-    const joined=await post('/join',{handle,challengeId:challenge,code:el('seat-code').value});
+    const joined=await post('/join',{handle,code:el('seat-code').value});
     if(!joined.ok){
-      if([404,410,429].includes(joined.status))resetCode();
       throw Error(await joined.text()||'Could not verify the code.');
     }
     localStorage.setItem('defuser-handle',handle);el('seat-code').value='';

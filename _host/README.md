@@ -2,7 +2,7 @@
 
 Launch the licensed game in Steam. In the interactive Windows account, run `Start-Defuser.ps1` to start the gateway or rotate the private link. The link is in `%LOCALAPPDATA%\HAKC\Defuser\invite.txt`. Running the launcher from the checked-out source installs the helper files in that directory. It needs Node, npm, Windows .NET Framework and the pinned Windows FFmpeg build. The live gateway listens on Windows loopback port 41983.
 
-Share the private link only with the chosen defuser. They open pwn2win.com, enter a handle, and request a seat code. Only the event owner receives the email. Give the code privately to the person named in the request. Entering it unlocks **Join with sound** for that browser. Codes expire after five minutes and work once. Experts use the public homepage and team voice call. One browser holds the seat at a time. **Leave seat** releases control and restores the original display resolution. Relaunch the gateway with `-KeepInvite` for a deployment that should preserve an existing private link.
+In the haKC.dev menu, copy the Pwn2win invitation and share it privately with the chosen defuser. The clipboard includes the link and the current six-digit code. The defuser enters any valid handle and that code, then chooses **Join with sound**. Claiming the seat consumes the code. Leaving or timing out generates a fresh code for the next player. Copy the invitation again for each turn. Experts use the public homepage and team voice call. One browser holds the seat at a time. **Leave seat** releases control and restores the original display resolution. Relaunch the gateway with `-KeepInvite` for a deployment that should preserve an existing private link.
 
 ## Public connection
 

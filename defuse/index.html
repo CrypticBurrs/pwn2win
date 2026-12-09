@@ -17,10 +17,10 @@
 <div class="console-bar"><div class="game-name"><span class="lamp"></span>Keep Talking and Nobody Explodes</div><span id="status" role="status">Standby</span><button id="leave" disabled>Leave seat</button></div>
 <div id="stage"><video id="screen" playsinline aria-label="Live game window"></video>
 <div id="lobby"><div class="intro"><h1>Defuser console<span>.</span></h1>
-<p class="seat-info">Request a code from the event host to take the seat.</p>
+<p class="seat-info">Enter your handle and the six-digit code your host shared with the private link.</p>
 <form id="admission"><label for="handle">Defuser handle</label><input id="handle" name="handle" required minlength="2" maxlength="24" pattern="[A-Za-z0-9][A-Za-z0-9 _.\-]{1,23}" title="2 to 24 characters: letters, numbers, spaces, dots, underscores or hyphens. Begin with a letter or number." autocomplete="nickname" placeholder="Your handle" spellcheck="false">
-<div id="code-row" hidden><label for="seat-code">Seat code from the host</label><input id="seat-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Six-digit code"><button class="text-action" id="edit-request" type="button">Change request</button></div>
-<button class="primary" id="join" type="submit"><span>Request seat code</span><svg aria-hidden="true"><use href="#arrow"/></svg></button></form></div>
+<div id="code-row"><label for="seat-code">Seat code from the host</label><input id="seat-code" name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Six-digit code"></div>
+<button class="primary" id="join" type="submit"><span>Join with sound</span><svg aria-hidden="true"><use href="#arrow"/></svg></button></form></div>
 <div class="art"><img src="../strike.png" width="1145" height="1374" alt="Strike: Keep Talking and Nobody Explodes"></div></div></div>
 <div class="toolbar"><div class="selects"><label>Resolution<select id="resolution" disabled><option value="auto">Auto</option></select></label>
 <label>Stream quality<select id="quality"><option value="720p">720p</option><option value="540p">540p</option><option value="1080p">1080p</option><option value="native">Native</option></select></label></div>
@@ -31,4 +31,4 @@
 <div class="footnote"><p id="help">Click or tap to interact. Right-drag to rotate, or turn on Drag to rotate for one-finger or left-button rotation.</p><small id="dimensions"></small></div>
 <section class="leader" aria-labelledby="scores-title"><div class="leader-head"><h2 id="scores-title"><svg aria-hidden="true"><use href="#clock"/></svg>Fastest defusals</h2><label id="mission-label" hidden>Mission <select id="mission"></select></label></div>
 <p id="scores-note">Verify your seat to see recorded times.</p><ol id="scores"></ol></section>
-</main><script src="player.js"></script><script src="defuser.js"></script></body></html>
+</main><script src="player.js"></script><script src="defuser.js?v=seat-invite-2"></script></body></html>

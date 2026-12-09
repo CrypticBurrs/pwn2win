@@ -7,8 +7,7 @@ const readline = require('node:readline');
 const {spawn} = require('node:child_process');
 const {WebSocketServer,createWebSocketStream} = require('ws');
 const {createSeatCodeService} = require('./seat-code.cjs');
-const {sendSeatMail} = require('./seat-mail.cjs');
-const {createScores} = require('./scores.cjs');
+const {createScores,validateHandle} = require('./scores.cjs');
 const {createMediaStream} = require('./media/stream.cjs');
 
 const [pid, executable, inviteFile, keepInvite] = process.argv.slice(2);
@@ -16,8 +15,7 @@ const origin = 'https://pwn2win.com';
 const prefix = origin+'/defuse/#';
 const previous = keepInvite==='keep' && fs.existsSync(inviteFile) ? fs.readFileSync(inviteFile,'utf8').trim() : '';
 const key = previous.startsWith(prefix) && /^[\w-]{43}$/.test(previous.slice(prefix.length)) ? previous.slice(prefix.length) : crypto.randomBytes(32).toString('base64url');
-const challenges=createSeatCodeService({sendMail:sendSeatMail});
-const inviteId=crypto.createHash('sha256').update(key).digest('hex');
+const seatCodes=createSeatCodeService(path.join(path.dirname(inviteFile),'seat-invitation.json'),prefix+key);
 const gameData=path.resolve(process.env.LOCALAPPDATA,'../LocalLow/Steel Crate Games/Keep Talking and Nobody Explodes');
 const scores=createScores({logFile:path.join(gameData,'output_log.txt'),recordsFile:path.join(gameData,'records.xml'),storeFile:path.join(__dirname,'event-scores.json')});
 const scoreAccess=new Map();
@@ -43,7 +41,7 @@ function command(line){
 let guest='',lastSeen=0,socket;
 const timeout=20000;
 function leave(){
-  if(guest)scores.leave(guest);
+  if(guest){seatCodes.open();scores.leave(guest);}
   guest='';socket?.close();socket=undefined;media.stop();
   return command('restore');
 }
@@ -72,15 +70,11 @@ const server=http.createServer(async(req,res)=>{
   if(typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id))return send(400,'Invalid session');
   try{
     if(req.method!=='POST')return send(405);
-    if(req.url==='/seat-code' || req.url==='/join'){
+    if(req.url==='/join'){
       const data=await readRequest(req);
       if(guest)return send(409,'Another defuser holds the seat.');
-      const binding={sessionId:id,inviteId,handle:data.handle};
-      if(req.url==='/seat-code'){
-        const result=await challenges.issue(binding);
-        return send(200,JSON.stringify(result));
-      }
-      challenges.verify({...binding,challengeId:data.challengeId,code:data.code});
+      try{validateHandle(data.handle);}catch(error){return send(400,error.message);}
+      seatCodes.claim(data.code);
       scores.assign(id,data.handle);
       guest=id;lastSeen=Date.now();scoreAccess.set(id,lastSeen+scoreTTL);
       return send(200,'ok');
@@ -161,4 +155,4 @@ wss.on('connection',(ws,req)=>{
   });
   ws.on('close',()=>{clearTimeout(deadline);if(ws===socket){socket=undefined;command('release');}});
 });
-server.listen(Number(process.env.DEFUSER_PORT)||41983,'127.0.0.1',()=>fs.writeFileSync(inviteFile,prefix+key));
+server.listen(Number(process.env.DEFUSER_PORT)||41983,'127.0.0.1',()=>{seatCodes.open();fs.writeFileSync(inviteFile,prefix+key);});
