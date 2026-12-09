@@ -5,7 +5,7 @@ window.GameMediaPlayer = class GameMediaPlayer {
     this.quality = '720p'; this.generation = 0;
   }
   stop() {
-    ++this.generation; clearTimeout(this.retry);
+    ++this.generation; clearTimeout(this.retry); clearTimeout(this.streamTimeout);
     if (this.socket) {this.socket.onclose = null;this.socket.onerror = null;this.socket.close();this.socket = null;}
     this.video.playbackRate = 1; this.video.pause(); this.video.removeAttribute('src'); this.video.load();
     if (this.objectURL) URL.revokeObjectURL(this.objectURL);
@@ -24,7 +24,7 @@ window.GameMediaPlayer = class GameMediaPlayer {
     let failed = false;
     const fail = message => {
       if (failed || generation !== this.generation) return;
-      failed = true;this.onStatus(message);
+      failed = true;clearTimeout(this.streamTimeout);this.onStatus(message);
       if (this.socket) {this.socket.onclose = null;this.socket.close();}
       this.retry = setTimeout(() => this.start(),1000);
     };
@@ -66,6 +66,12 @@ window.GameMediaPlayer = class GameMediaPlayer {
       if (!['wss:','ws:'].includes(endpoint.protocol) || (endpoint.protocol === 'ws:' && location.protocol === 'https:')) {fail('Invalid stream endpoint');return;}
       const socket = this.socket = new WebSocket(endpoint);
       socket.binaryType = 'arraybuffer';
+      // An open socket can stop delivering audio/video without a close event.
+      const expectMedia = () => {
+        clearTimeout(this.streamTimeout);
+        this.streamTimeout = setTimeout(() => fail('Stream stalled. Reconnecting.'),10000);
+      };
+      expectMedia();
       socket.onopen = () => {
         if (generation !== this.generation) {socket.close();return;}
         const headers = new Headers(typeof this.headers === 'function' ? this.headers() : this.headers);
@@ -77,6 +83,7 @@ window.GameMediaPlayer = class GameMediaPlayer {
           try {const info = JSON.parse(event.data);if (info.error) {fail(info.error);return;}this.onStatus(`Live ${info.width} x ${info.height} at ${info.fps} fps`);} catch {fail('Invalid stream metadata');}
           return;
         }
+        expectMedia();
         queued += event.data.byteLength;
         if (queued > 4 * 1024 * 1024) {this.quality = '540p';fail('Connection slow. Reducing video size.');return;}
         queue.push(event.data);pump();
