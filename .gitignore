@@ -1,0 +1,13 @@
+# This repository publishes the browser client. Host files stay private.
+/_host/
+/Steam/
+/steamapps/
+invite.txt
+seat-invitation.json*
+event-scores.json
+.env
+.env.*
+*.exe
+*.dll
+*.assets
+*.bundle
