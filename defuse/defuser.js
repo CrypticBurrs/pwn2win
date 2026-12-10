@@ -89,7 +89,9 @@ function controls(){
   channel.onmessage=e=>{if(e.data==='paused')say('Waiting for the host to focus the game');};
   channel.onclose=()=>{if(ws===channel&&active){buttons=0;retryControl=setTimeout(controls,1000);}};
 }
+let lastPointerAt=-Infinity;
 function pointer(){
+  cancelAnimationFrame(moveFrame);moveFrame=0;lastPointerAt=performance.now();
   if(active&&pos&&ws?.readyState===WebSocket.OPEN)ws.send('pointer '+pos.join(' ')+' '+buttons);
 }
 const stage=el('stage'), zoom=el('zoom');
@@ -140,8 +142,16 @@ video.onpointerdown=e=>{
 };
 video.onpointermove=e=>{
   if(!e.isPrimary||selectingZoom||e.pointerId===zoomPointer||!locate(e,!!buttons))return;
-  if(!moveFrame)moveFrame=requestAnimationFrame(()=>{moveFrame=0;if(!ws?.bufferedAmount)pointer();});
+  if(ws?.readyState!==WebSocket.OPEN)return;
+  if(!ws.bufferedAmount&&performance.now()-lastPointerAt>=12){pointer();return;}
+  if(!moveFrame)moveFrame=requestAnimationFrame(flushMove);
 };
+function flushMove(){
+  moveFrame=0;
+  if(!active||ws?.readyState!==WebSocket.OPEN)return;
+  if(ws.bufferedAmount){moveFrame=requestAnimationFrame(flushMove);return;}
+  pointer();
+}
 video.onpointerup=e=>{
   if(!e.isPrimary)return;
   if(e.pointerId===zoomPointer){zoomPointer=null;return;}
@@ -162,6 +172,8 @@ el('admission').onsubmit=async event=>{
   if(!handle){el('handle').focus();return;}
   el('join').disabled=true;
   try{
+    player=new GameMediaPlayer(video,{headers:()=>headers,onStatus:say});
+    player.prepareSound();
     await getGateway();
     say('Checking seat code…');
     const joined=await post('/join',{handle,code:el('seat-code').value});
@@ -177,12 +189,12 @@ el('admission').onsubmit=async event=>{
     await resize(false);
     controls();
     heartbeat=setInterval(async()=>{if(!active)return;try{const h=await post('/heartbeat');if(h.status===409||h.status===403){end();say('Seat expired. Rejoin with your private invitation.');}}catch{say('Reconnecting to the game…');}},4000);
-    player=new GameMediaPlayer(video,{url:gateway+'/media',headers:()=>headers,onStatus:say});
+    player.url=gateway+'/media';
     player.quality=quality.value;
     player.start();
   }catch(e){
     if(active){await post('/leave').catch(()=>{});end();}
-    else el('join').disabled=!invited;
+    else {player?.stop();player=undefined;el('join').disabled=!invited;}
     say(e.message||'Could not reach the host');
   }
 };
@@ -192,13 +204,15 @@ quality.onchange=()=>player?.setQuality(quality.value);
 resolution.onchange=()=>{resize(true).catch(e=>say(e.message));};
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(resolution.value==='auto')resize(true).catch(e=>say(e.message));},500);});
 function soundLabel(){
-  const enable=video.muted||video.paused;
+  const enable=(player?.muted??video.muted)||(video.paused&&!player?.directSound);
   icon('sound',enable?'Enable game sound':'Mute game',enable?'muted':'volume');
 }
 el('sound').onclick=el('play-sound').onclick=async event=>{
   try{
-    if(video.paused||event.currentTarget===el('play-sound')){video.muted=false;await video.play();}
-    else video.muted=!video.muted;
+    if(!player)return;
+    if((video.paused&&!player.directSound)||event.currentTarget===el('play-sound')){
+      player.setMuted(false);player.prepareSound();await video.play();
+    }else player.setMuted(!player.muted);
     el('play-sound').hidden=true;
   }catch{say('Tap Enable sound to resume playback.');el('play-sound').hidden=false;}
   soundLabel();

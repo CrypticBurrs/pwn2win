@@ -113,13 +113,14 @@
             frame.numberOfFrames > 8192) throw new Error('Unexpected AAC format');
         const now = this.context.currentTime;
         const timestamp = frame.timestamp / 1000000;
-        let start = this.origin === null ? now + 0.04 : this.origin + timestamp;
-        // Rebase on stalls/discontinuities instead of changing playbackRate/pitch.
-        if (start < now + 0.005 || start > now + 0.16) {
-          this.clearSources();
-          start = now + 0.04;
-        }
-        if (this.origin === null) this.origin = start - timestamp;
+        // Network packets can arrive in bursts. Schedule consecutive PCM blocks
+        // back-to-back so a late packet never truncates audio already playing.
+        const discontinuity = this.origin !== null && Math.abs(this.origin + timestamp - this.end) > 0.25;
+        // A sender running persistently ahead of the audio device needs the
+        // native player's pitch-preserving clock. Avoid trimming audible PCM.
+        if (discontinuity || this.end > now + 0.40) { this.fail(); return; }
+        const start = this.end > now + 0.004 ? this.end : now + 0.12;
+        this.origin = start - timestamp;
         const buffer = this.context.createBuffer(2, frame.numberOfFrames, frame.sampleRate);
         for (let channel = 0; channel < 2; channel++) {
           frame.copyTo(buffer.getChannelData(channel), { planeIndex: channel, format: 'f32-planar' });

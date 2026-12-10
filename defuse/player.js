@@ -2,9 +2,30 @@
 window.GameMediaPlayer = class GameMediaPlayer {
   constructor(video, {url, headers, onStatus = () => {}} = {}) {
     this.video = video; this.url = url; this.headers = headers; this.onStatus = onStatus;
-    this.quality = '720p'; this.generation = 0;
+    this.quality = '720p'; this.generation = 0; this.muted = video.muted;
+    this.audio = window.LiveAudioPlayer && new LiveAudioPlayer({
+      onActive: () => { this.directSound = true; this.video.muted = true; },
+      onFallback: () => this.nativeSound()
+    });
+  }
+  prepareSound() { this.audio?.play().catch(() => this.nativeSound()); }
+  setMuted(muted) {
+    this.muted = muted;
+    this.audio?.setMuted(muted);
+    this.video.muted = this.directSound || muted;
+  }
+  nativeSound() {
+    this.directSound = false;
+    this.video.muted = this.muted;
   }
   stop() {
+    this.clearStream();
+    this.audio?.destroy();
+    this.audio = null;
+  }
+  clearStream() {
+    this.picture?.stop(); this.picture = null;
+    this.audio?.reset(); this.nativeSound();
     ++this.generation; clearTimeout(this.retry); clearTimeout(this.streamTimeout);
     if (this.socket) {this.socket.onclose = null;this.socket.onerror = null;this.socket.close();this.socket = null;}
     this.video.playbackRate = 1; this.video.pause(); this.video.removeAttribute('src'); this.video.load();
@@ -13,12 +34,12 @@ window.GameMediaPlayer = class GameMediaPlayer {
   }
   setQuality(quality) {this.quality = quality;return this.start();}
   start() {
-    this.stop();
+    this.clearStream();
     const generation = this.generation, video = this.video;
     const mime = 'video/mp4; codecs="avc1.42C033, mp4a.40.2"';
     const MediaSourceClass = window.MediaSource || window.ManagedMediaSource;
     if (!MediaSourceClass?.isTypeSupported(mime)) {this.onStatus('This browser cannot play the live stream. Use a current Chrome, Edge, or Safari.');return;}
-    video.playsInline = true;video.disableRemotePlayback = true;
+    video.playsInline = true;video.disableRemotePlayback = true;video.preservesPitch = true;
     const source = new MediaSourceClass();
     this.objectURL = URL.createObjectURL(source);
     let failed = false;
@@ -32,6 +53,10 @@ window.GameMediaPlayer = class GameMediaPlayer {
       if (generation !== this.generation) return;
       let buffer;
       try {buffer = source.addSourceBuffer(mime);} catch {fail('Video decoder unavailable');return;}
+      this.picture = window.LivePicture && new LivePicture(video, {
+        onAudio: (data, timestamp, duration) => this.audio?.push({data, timestamp, duration}),
+        onFallback: () => { this.audio?.reset(); this.nativeSound(); }
+      });
       const queue = [];let queued = 0, started = false, behindSince = 0;
       const pump = () => {
         if (failed || generation !== this.generation || buffer.updating) return;
@@ -39,16 +64,22 @@ window.GameMediaPlayer = class GameMediaPlayer {
           if (buffer.buffered.length) {
             const start = buffer.buffered.start(0), end = buffer.buffered.end(buffer.buffered.length - 1);
             const lag = end - video.currentTime;
-            // Ordinary fragment arrivals move the live edge in jumps. Keep audio at
-            // its recorded speed; recover only from a sustained, multi-second backlog.
-            if (started && !video.paused && lag > 2) {
+            // Keep native playback warm for browsers or frames the direct decoder
+            // cannot handle. Preserve audio speed and tolerate fragment jitter.
+            if (started && !video.paused && !video.seeking) {
+              // The game and listener can have different audio clocks. Native
+              // time-stretch preserves pitch while draining a sustained surplus.
+              if (lag > 0.48 && video.playbackRate === 1) video.playbackRate = 1.12;
+              else if (lag < 0.20 && video.playbackRate !== 1) video.playbackRate = 1;
+            }
+            if (started && !video.paused && !video.seeking && lag > 1.2) {
               if (!behindSince) behindSince=performance.now();
-              if (performance.now()-behindSince > 1500) {
-                video.currentTime=Math.max(start,end-0.32);
+              if (performance.now()-behindSince > 750) {
+                video.currentTime=Math.max(start,end-0.28);
                 behindSince=0;
               }
             } else { behindSince=0; }
-            if (!started && end-start >= 0.32) {
+            if (!started && end-start >= 0.20) {
               started=true;
               video.play().catch(()=>this.onStatus('Tap the sound button to start playback.'));
             }
@@ -84,6 +115,7 @@ window.GameMediaPlayer = class GameMediaPlayer {
           return;
         }
         expectMedia();
+        this.picture?.push(event.data);
         queued += event.data.byteLength;
         if (queued > 4 * 1024 * 1024) {this.quality = '540p';fail('Connection slow. Reducing video size.');return;}
         queue.push(event.data);pump();
