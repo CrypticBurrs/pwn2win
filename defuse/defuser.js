@@ -4,7 +4,7 @@ const video=el('screen'), statusText=el('status'), resolution=el('resolution'), 
 const key=location.hash.slice(1)||sessionStorage.getItem('invite');
 if(location.hash){sessionStorage.setItem('invite',key);history.replaceState(null,'',location.pathname);}
 const headers={Authorization:'Bearer '+key,'X-Session':crypto.randomUUID()};
-let gateway='',active=false,ws,player,heartbeat,retryControl,resizeTimer;
+let gateway='',transport='',active=false,ws,player,heartbeat,retryControl,resizeTimer;
 let sizes=[],applied='',buttons=0,pos=null,moveFrame=0,changing=false,changeQueued=false;
 const post=(route,data)=>fetch(gateway+route,{method:'POST',headers,body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',redirect:'error'});
 const invited=/^[\w-]{43}$/.test(key||'');
@@ -12,9 +12,9 @@ let scoreRows=[];
 async function getGateway(){
   if(gateway)return;
   const response=await fetch('endpoint.json',{cache:'no-store',redirect:'error'});
-  const endpoint=new URL((await response.json()).origin);
+  const config=await response.json(),endpoint=new URL(config.origin);
   if(endpoint.protocol!=='https:'||!(/^[a-z0-9-]+\.trycloudflare\.com$/.test(endpoint.hostname)||endpoint.hostname==='defuse.hakc.dev'))throw Error('Invalid event endpoint');
-  gateway=endpoint.origin;
+  gateway=endpoint.origin;transport=config.transport||'';
 }
 function icon(id,label,symbol){
   const button=el(id);button.title=label;button.setAttribute('aria-label',label);
@@ -181,6 +181,17 @@ el('admission').onsubmit=async event=>{
       throw Error(await joined.text()||'Could not verify the code.');
     }
     localStorage.setItem('defuser-handle',handle);el('seat-code').value='';
+    if(transport==='moonlight'){
+      active=true;
+      const response=await post('/moonlight/start');
+      if(!response.ok)throw Error('Game stream unavailable. Try joining again.');
+      const target=new URL((await response.json()).url,gateway);
+      const sameOrigin='Origin' in globalThis?Origin.from(target).isSameOrigin(Origin.from(gateway)):target.origin!=='null'&&target.origin===gateway;
+      if(!sameOrigin||target.username||target.password||target.pathname!=='/moonlight/enter'||target.search||!/^#[\w-]{43}$/.test(target.hash))throw Error('Invalid game stream handoff.');
+      player.stop();
+      location.assign(target.href);
+      return;
+    }
     active=true;el('menu').hidden=false;zoom.disabled=false;el('role').textContent='Defuser · '+handle;refreshTimes();el('leave').disabled=false;el('sound').disabled=false;
     const r=await post('/modes');if(!r.ok)throw Error('Game host unavailable');
     sizes=(await r.text()).split(',').filter(s=>/^\d{3,4}x\d{3,4}$/.test(s));resolution.length=1;
