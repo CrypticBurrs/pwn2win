@@ -43,8 +43,9 @@
     stop() {
       if (this.stopped) return;
       this.stopped=true;this.active=false;
-      clearInterval(this.watchdog);cancelAnimationFrame(this.paintRequest);
-      this.latest?.close();this.latest=null;
+      clearInterval(this.watchdog);
+      this.resizeObserver?.disconnect();
+      this.geometryObserver?.disconnect();
       try {if (this.decoder?.state!=='closed') this.decoder?.close();} catch {}
       this.canvas?.remove();this.pending=new Uint8Array();this.fragment=null;
       this.onFallback();
@@ -131,30 +132,35 @@
     }
     output(frame) {
       if(this.stopped) {frame.close();return;}
-      this.latest?.close();this.latest=frame;this.lastFrameAt=performance.now();
-      if(!this.paintRequest) this.paintRequest=requestAnimationFrame(()=>this.paint());
-    }
-    paint() {
-      this.paintRequest=0;
-      if(this.stopped) return;
+      this.lastFrameAt=performance.now();
       try {
-        const frame=this.latest;this.latest=null;
-        if(frame) {
-          try {
-            if(this.canvas.width!==frame.displayWidth) this.canvas.width=frame.displayWidth;
-            if(this.canvas.height!==frame.displayHeight) this.canvas.height=frame.displayHeight;
-            this.context.drawImage(frame,0,0);this.frames++;this.active=true;
-          } finally {frame.close();}
+        if(this.canvas.width!==frame.displayWidth) this.canvas.width=frame.displayWidth;
+        if(this.canvas.height!==frame.displayHeight) this.canvas.height=frame.displayHeight;
+        this.context.drawImage(frame,0,0);
+        this.frames++;
+        if (!this.active) {
+          this.active=true;
+          this.syncGeometry();
+          this.resizeObserver=new ResizeObserver(()=>this.syncGeometry());
+          this.resizeObserver.observe(this.video);
+          this.geometryObserver=new MutationObserver(()=>this.syncGeometry());
+          const attributes={attributes:true,attributeFilter:['class','style']};
+          this.geometryObserver.observe(this.video,attributes);
+          this.geometryObserver.observe(this.video.parentElement,attributes);
         }
-        // Copy pre-transform geometry, then the same transform exactly once.
-        const s=getComputedStyle(this.video),c=this.canvas.style;
-        c.left=this.video.offsetLeft+'px';c.top=this.video.offsetTop+'px';
-        c.width=this.video.offsetWidth+'px';c.height=this.video.offsetHeight+'px';
-        c.transform=s.transform;c.transformOrigin=s.transformOrigin;
-        c.objectFit=s.objectFit;c.objectPosition=s.objectPosition;
-        c.borderRadius=s.borderRadius;c.display=this.active?s.display:'none';
-        this.paintRequest=requestAnimationFrame(()=>this.paint());
       } catch {this.stop();}
+      finally {frame.close();}
+    }
+    syncGeometry() {
+      if(this.stopped)return;
+      const video=this.video,s=getComputedStyle(video);
+      // Read all layout values before updating the overlay.
+      const left=video.offsetLeft,top=video.offsetTop,width=video.offsetWidth,height=video.offsetHeight;
+      Object.assign(this.canvas.style,{
+        left:left+'px',top:top+'px',width:width+'px',height:height+'px',
+        transform:s.transform,transformOrigin:s.transformOrigin,objectFit:s.objectFit,
+        objectPosition:s.objectPosition,borderRadius:s.borderRadius,display:s.display
+      });
     }
   };
   function bTime(b,box) {

@@ -108,7 +108,7 @@ zoom.onclick=()=>{
 };
 function locate(e,clamp){
   const r=video.getBoundingClientRect();
-  if(!video.videoWidth||!r.width||!r.height)return false;
+  if((!video.videoWidth&&!player?.picture?.active)||!r.width||!r.height)return false;
   const w=r.width,h=r.height;
   const x=(e.clientX-r.left-(r.width-w)/2)/w,y=(e.clientY-r.top-(r.height-h)/2)/h;
   if(!clamp&&(x<0||x>1||y<0||y>1))return false;
