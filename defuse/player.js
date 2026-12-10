@@ -69,7 +69,9 @@ window.GameMediaPlayer = class GameMediaPlayer {
             if (started && !video.paused && !video.seeking) {
               // The game and listener can have different audio clocks. Native
               // time-stretch preserves pitch while draining a sustained surplus.
-              if (lag > 0.48 && video.playbackRate === 1) video.playbackRate = 1.12;
+              // Direct video is already showing the newest decoded frame.
+              const catchUpLead = this.picture?.active ? 0.28 : 0.48;
+              if (lag > catchUpLead && video.playbackRate === 1) video.playbackRate = 1.12;
               else if (lag < 0.20 && video.playbackRate !== 1) video.playbackRate = 1;
             }
             if (started && !video.paused && !video.seeking && lag > 1.2) {
