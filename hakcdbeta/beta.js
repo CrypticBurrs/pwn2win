@@ -193,7 +193,14 @@
           return report(unavailable);
         }
         accepted();
-      } catch {
+      } catch (failure) {
+        // Top-level form navigation also works when a tailnet device resolves
+        // the intake host to a private IP and its browser blocks cross-site fetch.
+        if (!local && failure instanceof TypeError && !request.signal.aborted) {
+          form.action = "https://hakcdev.tail52de16.ts.net/hakcdbeta/signup";
+          form.submit();
+          return;
+        }
         report(request.signal.aborted
           ? "The request timed out. Please try again."
           : "We couldn't confirm your request. Check your connection and retry.");
