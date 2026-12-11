@@ -3,6 +3,12 @@
   const get = id => document.getElementById(id);
   const root = document.documentElement;
 
+  if (location.origin === "https://pwn2win.com") {
+    const visit = new Image();
+    visit.referrerPolicy = "strict-origin";
+    visit.src = "https://hakcdev.tail52de16.ts.net/hakcdbeta/visit.gif";
+  }
+
   function setupMotion() {
     const motion = get("motion");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
