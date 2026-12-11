@@ -194,7 +194,7 @@
           signal: request.signal
         });
         if (response.status === 422) return report(invalid, true);
-        if (response.status === 429) return report("Too many attempts. Try again in a minute.");
+        if (response.status === 429) return report("Signup has reached its limit. Please try again later.");
         if (response.status !== 202 || (await response.json())?.status !== "queued") {
           return report(unavailable);
         }
