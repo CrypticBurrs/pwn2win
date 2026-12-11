@@ -155,7 +155,7 @@
       get("received").textContent = demo ? "Preview only" : local ? "Local test queued" : "Request received";
       get("queued").textContent = demo ? "Nothing was sent or saved. No invite will arrive."
         : local ? "Saved to the local test queue. No invitation will be sent."
-        : "Check your inbox to confirm your email. Your request then goes to manual review; an invitation follows if approved and added.";
+        : "Your request is queued for manual review. Once approved and added to Google Play, we'll email your invite.";
       form.reset();
       form.hidden = true;
       success.hidden = false;
@@ -209,7 +209,7 @@
         }
         report(request.signal.aborted
           ? "The request timed out. Please try again."
-          : "We couldn't confirm your request. Check your connection and retry.");
+          : "We couldn't submit your request. Check your connection and retry.");
       } finally {
         clearTimeout(timer);
         pending(false);
