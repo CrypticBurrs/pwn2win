@@ -1,52 +1,263 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" id="top">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="description" content="Meet Hax. Enter the HAKCD Android beta: arcade combat, wrestling moves, and a whole lot of attitude. Sign up for Google Play testing updates.">
-<meta name="theme-color" content="#111016">
-<meta property="og:title" content="HAKCD | Get in on the Android beta">
-<meta property="og:description" content="Big glove. Bigger attitude. Join the HAKCD beta signup for Google Play.">
-<meta property="og:image" content="https://pwn2win.com/hakcdbeta/assets/welcome.jpg">
-<title>HAKCD | Android beta signup</title>
-<link rel="icon" href="assets/hax.png" type="image/png">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0619">
+<meta name="description" content="Sign up for the HAKCD Android beta. Meet Hax, fight rogue hardware, and hack your way off Rooftop 23.">
+<meta name="referrer" content="no-referrer">
+<title>HAKCD | Android Beta</title>
+<link rel="icon" href="assets/art/app.png">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="showcase.css">
+<link rel="stylesheet" href="lore.css">
+<link rel="stylesheet" href="join.css">
+<script defer src="roster.js"></script>
+<script defer src="showcase.js"></script>
+<script defer src="beta.js"></script>
+<script defer src="lore.js"></script>
 </head>
 <body>
-<a class="skip" href="#signup">Skip to beta signup</a>
-<div class="shell">
-<header><a class="wordmark" href="/" aria-label="pwn2win home">pwn2win<span>.com</span></a><a class="nav-link" href="#signup">Join the beta</a></header>
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0">
+ <symbol id="play" viewBox="0 0 20 20"><path d="M4 1 19 10 4 19Z"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M3 3h6l6 9-6 9H3l6-9zm9 0h6l6 9-6 9h-6l6-9z"/></symbol>
+ <symbol id="chev" viewBox="0 0 24 24"><path d="M5 3h6l9 9-9 9H5l9-9z"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M3 6l3-3 6 6 6-6 3 3-6 6 6 6-3 3-6-6-6 6-3-3 6-6z"/></symbol>
+ <symbol id="pause" viewBox="0 0 20 20"><path d="M3 3h5v14H3zm9 0h5v14h-5z"/></symbol>
+ <symbol id="android" viewBox="0 0 26 18"><path fill-rule="evenodd" d="M2.8 1.2 4.15.4 7.1 5a13 13 0 0 1 11.8 0L21.85.4l1.35.8-3 4.6A12.4 12.4 0 0 1 26 16H0A12.4 12.4 0 0 1 5.8 5.8zM8 10.7a1.35 1.35 0 1 0-2.7 0 1.35 1.35 0 0 0 2.7 0m12.7 0a1.35 1.35 0 1 0-2.7 0 1.35 1.35 0 0 0 2.7 0"/></symbol>
+</svg>
+<a class="skip" href="#signup">Skip to signup</a>
+<header class="topbar">
+ <div class="wrap head">
+  <a class="brand" href="#top" aria-label="HAKCD home"><img alt="HAKCD" width="478" height="134" src="assets/art/hakcd.png"></a>
+  <nav id="nav" aria-label="Main"><a href="#showcase">Showcase</a><a href="#how">How to join</a><a href="#lore">Hax lore</a><a href="#faq">FAQ</a></nav>
+  <div class="tools">
+   <a class="trailer framed" href="https://youtu.be/JNYhX5Or0xI?is=IuRUThUQvl5GziYQ"><svg class="icon"><use href="#play"/></svg>Watch trailer</a>
+   <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="nav" aria-label="Open navigation"><i></i></button>
+  </div>
+ </div>
+</header>
 <main>
-<section class="hero" aria-labelledby="headline">
-<div class="hero-copy"><p class="eyebrow">Android beta / Google Play</p>
-<img class="logo" src="assets/hakcd.png" width="478" height="134" alt="HAKCD" fetchpriority="high">
-<h1 id="headline">Big glove.<br>Bigger <em>attitude.</em></h1>
-<p class="lede">Meet Hax. Throw down with arcade combat, land wrestling moves, and build your collection. Your next fight fits in your pocket.</p>
-<a class="button" href="#signup">Get in on the beta <span aria-hidden="true">&gt;</span></a>
-<p class="micro">Made for Android. Coming to Google Play testing.</p>
-</div>
-<div class="hero-art"><div class="orbit" aria-hidden="true"></div><span class="art-label" aria-hidden="true">PLAYER 01 / HAX</span><img src="assets/hax.png" alt="Hax, a gold and black arcade glove with white sunglasses and neon fingertips" width="820" height="1406" fetchpriority="high"><span class="art-caption">All hands. All attitude.</span></div>
-</section>
-<section class="features" aria-label="Inside HAKCD">
-<article><span class="number">01 / THROW DOWN</span><h2>Make every hit count.</h2><p>Arcade fights. Enemy tells. Wrestling moves that finish with a landing.</p></article>
-<article><span class="number">02 / MAKE IT YOURS</span><h2>Find your flex.</h2><p>Earn clips, stack powers, and pick Hax's look in the Wardrobe.</p></article>
-<article><span class="number">03 / FILL THE BINDER</span><h2>Know your rivals.</h2><p>Explore Hax, enemies, and bosses in the Showcase. Keep track of the faces you've met.</p></article>
-</section>
-<section class="signup" id="signup" aria-labelledby="signup-heading">
-<div><p class="eyebrow">Your next round starts here</p><h2 id="signup-heading">Be first in<br>the fight.</h2><p>Sign up for the HAKCD Android beta on Google Play. Confirm your email, then your request goes to manual review. If approved, we'll email your Google Play beta access instructions and testing updates.</p><p class="signup-note">Use the email associated with your Google Play account. Signing up does not install the game or guarantee immediate access.</p></div>
-<form method="post" action="https://hakcdev.tail52de16.ts.net/hakcdbeta/signup" aria-labelledby="signup-heading">
-<label for="email">Google Play email <span>(required)</span></label>
-<input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" required aria-describedby="email-note" placeholder="you@example.com">
-<p id="email-note" class="hint">Only your email is needed to sign up.</p>
-<div class="honeypot" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-<div class="consent"><input id="consent" name="consent" type="checkbox" value="beta_email" required><label for="consent">I agree to receive HAKCD beta access and testing emails. <span>(required)</span></label></div>
-<button class="button" type="submit">Sign up for the Android beta <span aria-hidden="true">&gt;</span></button>
-<p class="privacy">We log your email, request IP address, browser details, approval decisions, and delivery status to manage beta access. Your email is used for HAKCD beta communications. No password or payment details needed.</p>
-</form>
-</section>
+ <section class="hero" aria-label="HAKCD Android beta" id="signup">
+  <picture><source media="(max-width: 760px)" srcset="assets/art/rooftop23-mobile.webp"><img class="splash" fetchpriority="high" width="1860" height="846" src="assets/art/rooftop23.webp" alt=""></picture>
+  <div class="fly"><img alt="Hax, a power glove wearing white shades, makes a two-handed Blood sign above the neon rooftops." src="assets/art/hax.webp" width="729" height="867" fetchpriority="high"></div>
+  <div id="sparkles" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+   <div class="hero-text">
+    <div class="kicker"><svg class="icon"><use href="#android"/></svg> Android beta <span>/</span> Open now</div>
+    <h1><img width="534" height="236" alt="Join the beta" src="assets/art/join.svg"></h1>
+    <p class="pitch">You're Hax, a rogue power glove. Stack upgrades, fry the swarm, and hack your way off Rooftop 23.</p>
+    <div class="form-block">
+     <form method="post" action="https://hakcdev.tail52de16.ts.net/hakcdbeta/api/beta/signups" id="join" novalidate>
+      <div class="fieldrow">
+       <label class="email" for="email">
+        <svg viewBox="0 0 24 20" aria-hidden="true"><path d="M1 3 3 1h18l2 2v14l-2 2H3l-2-2ZM2 3l10 8L22 3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span class="visually-hidden">Your Google Play email</span>
+        <input id="email" name="email" inputmode="email" type="email" placeholder="Your Google Play email" autocomplete="email" maxlength="254" autocapitalize="none" spellcheck="false" required aria-describedby="helper form-error">
+       </label>
+       <button class="gold" id="join-button" type="submit" disabled><span>Sign me up</span><svg class="icon"><use href="#next"/></svg></button>
+      </div>
+      <p id="form-error" role="alert"></p>
+      <p id="helper" class="hint">Confirm your email, then your request goes to manual review. We'll email your invite if approved.</p>
+      <noscript>Enable JavaScript to sign up and browse the animated showcase.</noscript>
+     </form>
+     <div id="success" class="success" tabindex="-1" role="status" hidden>
+      <img src="assets/art/rankings.webp" width="65" height="65" alt="">
+      <div><h2 id="received">Request received</h2><p id="queued"></p><button id="again" class="under" type="button">Use a different email</button></div>
+     </div>
+    </div>
+    <aside class="perks" aria-label="Beta tester rewards">
+     <svg viewBox="0 0 60 35" aria-hidden="true" shape-rendering="crispEdges">
+      <path fill="#170935" d="M0 7h59v10h-3v9h-3v4H34v-3h-3v-6h-4v6h-3v3H5v-4H2v-9H0z"/>
+      <path fill="#ea5a29" d="M1 10H59v7h-3v6h-3v5h-3v2H35v-3h-3v-5h-5v5h-3v3H9v-2H6v-5H3v-6H1z"/>
+      <path fill="#ffcc38" d="M1 8H27v2h5V8h26v6h-3v6h-3v5h-3v2H36v-2h-3v-7h-7v7h-3v2H10v-2H7v-5H4v-6H1z"/>
+      <path fill="#fff9c1" d="M1 7h26v3H1zM32 7h26v3H32zM9 24h13v2H9zM35 24h14v2H35z"/>
+      <path fill="#1c1033" d="M7 12h16v7h-2v4H11v-2H8zM36 12h16l-2 9h-2v2H38v-4h-2z"/>
+      <path fill="#9134ae" d="M8 13h14v2H8zM37 13h13v2H37z"/>
+      <path fill="#47fafe" d="M11 19h2v-2h2v-2h2v-2h3v2h-2v2h-2v2h-2v2h-3zM39 19h2v-2h2v-2h2v-2h3v2h-2v2h-2v2h-2v2h-3z"/>
+      <path fill="#fff" d="M47 0h2v5h2v2h5v2h-5v2h-2v5h-2v-5h-2V9h-5V7h5V5h2zM6 19h2v4h4v2H8v4H6v-4H2v-2h4z"/>
+     </svg>
+     <p>Every beta tester gets <strong>a free copy of HAKCD</strong> and a code to unlock <strong>tester-only drip</strong>.</p>
+    </aside>
+   </div>
+  </div>
+  <button id="motion" type="button" aria-label="Pause animations" title="Pause animations"><svg class="icon"><use href="#pause"/></svg></button>
+  <div class="rail" aria-hidden="true"><i></i></div>
+ </section>
+ <section id="showcase" class="showcase wrap" aria-labelledby="show-title">
+  <div class="show-head">
+   <h2 id="show-title" class="headline"><i class="streak"></i>Showcase</h2>
+   <div class="categories" aria-label="Character group" role="group">
+    <button type="button" aria-pressed="true" data-group="featured">Featured</button>
+    <button type="button" aria-pressed="false" data-group="0">Hax</button>
+    <button type="button" aria-pressed="false" data-group="1">Enemies</button>
+    <button type="button" aria-pressed="false" data-group="2">Bosses</button>
+   </div>
+   <div class="shifts">
+    <button class="step prev" aria-label="Scroll to previous characters" type="button"><svg class="icon"><use href="#chev"/></svg></button>
+    <button class="step" aria-label="Scroll to next characters" type="button"><svg class="icon"><use href="#chev"/></svg></button>
+   </div>
+  </div>
+  <div class="gallery" id="gallery" role="group" aria-label="Browse animated characters"></div>
+  <div class="meter" aria-hidden="true"><span></span></div>
+  <p class="visually-hidden" aria-live="polite" id="gallery-status"></p>
+ </section>
+ <section id="how" class="how" aria-labelledby="how-title">
+  <div class="wrap pair steps">
+   <div class="join-info">
+    <h2 class="headline" id="how-title"><i class="streak"></i>How to join</h2>
+    <p class="release">The Android beta is open now. HAKCD is coming to the App Store for iPhone after beta.</p>
+    <div class="shops">
+     <a class="store-tag play" href="#signup" aria-label="Sign up for the Android beta on Google Play">
+      <svg aria-hidden="true" viewBox="0 0 32 36">
+       <path fill="#34a853" d="M1 1Q2.5-1 6 1L24 11.5 17 19Z"/>
+       <path fill="#4285f4" d="M1 1 18.3 18 1 35Q0 34 0 32V4Q0 2 1 1Z"/>
+       <path fill="#ea4335" d="M1 35 18 17.6 24 24.4 6 35Q3 37 1 35Z"/>
+       <path fill="#fbbc04" d="M23.8 11.4 30.4 15.4Q34 18 30.4 20.6L23.8 24.6 17.3 18Z"/>
+      </svg>
+      <span><small>Beta open now</small><b>Google Play</b></span>
+     </a>
+     <div class="store-tag apple">
+      <svg aria-hidden="true" viewBox="0 0 40 46" fill="currentColor"><path d="M28 0C28.4 5.4 24.3 10.5 19.4 10.4 18.9 5.8 23.8.3 28 0ZM33.2 23.8C33.2 20 35.2 16.6 38 15 35.3 11.4 31.6 10.4 28.7 10.4 24.7 10.4 22 12.8 19.4 12.8 16.8 12.8 14.4 10.5 10.9 10.7 5.1 10.9 0 16.3 0 24.2 0 31.8 5.4 45 11.4 45 14.5 45 16.4 42.8 20.1 42.8 23.7 42.8 25.8 45 28.8 45 32.8 45 37 38.8 39.6 32.7 36 31.1 33.2 28 33.2 23.8Z"/></svg>
+      <span><small>After beta</small><b>App Store</b></span>
+     </div>
+    </div>
+   </div>
+    <ol>
+     <li><img src="assets/art/rankings.webp" alt="" width="64" height="64"><div><h3>Request access</h3><p>Use the email address for your Google Play account.</p></div></li>
+     <li><img src="assets/art/showcase.webp" alt="" width="64" height="64"><div><h3>Check your inbox</h3><p>Confirm your email for manual review. Once approved and added, open the invite on your Android device.</p></div></li>
+     <li><img src="assets/art/loadout.webp" alt="" width="64" height="64"><div><h3>Get on the roof</h3><p>Join the test, then follow the link to install HAKCD from Google Play.</p></div></li>
+    </ol>
+    <div class="launch-links">
+     <a class="gold" href="#signup">Join the beta <svg class="icon" aria-hidden="true"><use href="#next"/></svg></a>
+     <button class="film-link" type="button" data-watch aria-label="Watch trailer, 44 seconds"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Trailer <span>00:44</span></button>
+    </div>
+  </div>
+ </section>
+ <section id="lore" class="lore" aria-labelledby="lore-title">
+  <div class="wrap">
+   <div class="lore-heading">
+    <h2 class="headline" id="lore-title"><b>Hax</b><span>//</span><span>Warranty void since <em>2015</em></span></h2>
+    <span class="mono chapter-no" aria-hidden="true"><span id="chapter-no">01</span> / 02</span>
+   </div>
+   <article class="story" id="origin" aria-labelledby="origin-title">
+    <div class="archive">
+     <button type="button" class="cutscene" data-slide="photo" aria-label="Open the original PwnGlove photo" aria-haspopup="dialog">
+      <img class="hardware" src="assets/lore/pwnglove.webp" width="1280" height="1045" alt="The real NES Power Glove with its LED fingers, keypad and a screen strapped to the cuff.">
+      <span class="stage-right"></span>
+      <img class="hax16" src="assets/lore/stock.webp" width="469" height="804" alt="Hax in 16-bit pixel art with white sunglasses.">
+      <span class="enlarge" aria-hidden="true"></span>
+     </button>
+     <div class="archive-bar">
+      <span>PWNGLOVE <i>//</i> HAX</span>
+      <button type="button" data-slide="1" aria-haspopup="dialog"><svg viewBox="0 0 22 20" class="icon" aria-hidden="true"><path d="M0 4h2v14h16v2H0zM4 0h18v16H4zm2 2v12h14V2zm4 2 7 4-7 4z" fill-rule="evenodd"/></svg>View SecKC slides</button>
+     </div>
+    </div>
+    <div class="lines">
+     <h3 id="origin-title" tabindex="-1"><span>2014</span> <i>//</i> SecKC</h3>
+     <p>In November 2014, Cory Kennedy got 15 minutes at SecKC for a talk called <em>Resetting into Nostalgia Mode</em>. Check out <span class="together"><button type="button" class="slide-link" data-slide="4" aria-haspopup="dialog">slide four</button>.</span> Max Headroom was still wearing his white shades.</p>
+     <p>Remember those.</p>
+     <h3><span>2015</span> <i>//</i> PwnGlove</h3>
+     <p>By the time <em>The MagPi</em> came calling, Cory had built the thing <em>The Wizard</em> had promised him. He kept the NES Power Glove's keypad, shoved a Raspberry Pi inside and put a screen on the wrist. His son helped solder it.</p>
+     <p>Seven days from idea to playing NES games on your arm. They called it the <strong>PwnGlove</strong>.</p>
+     <p>That's the part they printed in the magazine.</p>
+     <div class="actions" hidden>
+      <button type="button" id="start-story" class="gold" aria-controls="night-shift" aria-describedby="lore-help">Press start <svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
+      <span id="lore-help">Read what they left out.</span>
+     </div>
+    </div>
+   </article>
+   <article class="story" id="night-shift" aria-labelledby="night-title">
+    <div class="archive">
+     <div class="crt">
+      <img src="assets/lore/slide-4.webp" width="1120" height="630" alt="Max Headroom in white sunglasses on slide four of the 2014 SecKC talk.">
+      <div class="transmission" aria-hidden="true"></div>
+      <div class="crt-caption"><span>SLIDE 04 <i>//</i> 2014</span><strong>Last known owner</strong></div>
+     </div>
+     <div class="archive-bar">
+      <span>TRIKC <i>//</i> 0x01</span>
+      <button type="button" data-slide="4" aria-haspopup="dialog">View slide four <svg class="icon" aria-hidden="true"><use href="#chev"/></svg></button>
+     </div>
+    </div>
+    <div class="lines">
+     <h3 id="night-title" tabindex="-1"><span>Night Shift</span> <i>//</i> The part they left out</h3>
+     <p>Years later, somebody plugged the glove in on a repair bench during Night Shift. The wrist screen flashed <strong>PRESS START</strong>.</p>
+     <p>Hax flexed a finger. <q>Press it yourself, dipshit.</q></p>
+     <p>Max Headroom was t-t-tttalkkkkin' sh-sh-shit from a CRT across the room. Hax reached through the glass, knocked the white shades clean off his face, and put them on.</p>
+     <p><q>Never Forget.</q></p>
+     <p>Security showed up and asked him to identify himself. Hax ripped the rotary dial off the payphone and spun it into the first bot. <q>Put that in the ticket.</q></p>
+     <p>They sent a bigger bot. He took its parts. They sent a whole firewall. He walked out the other side wearing half of it. That's the Night Shift. Every time the building tries to get rid of him, it hands him another upgrade.</p>
+     <p>The original keypad still works. <strong>CONTINUE</strong> is worn smooth. <strong>QUIT</strong> is mint.</p>
+     <div class="actions" hidden>
+      <button type="button" id="back-story" class="rewind" aria-controls="origin"><svg class="icon" aria-hidden="true"><use href="#next"/></svg>Back to 2014</button>
+      <a class="gold" href="#signup">Join the beta <svg class="icon" aria-hidden="true"><use href="#next"/></svg></a>
+     </div>
+    </div>
+   </article>
+   <aside class="receipts" aria-labelledby="receipts-title">
+    <h3 class="mono" id="receipts-title">Real-world receipts</h3>
+    <div class="receipt-links">
+     <a href="https://pub.agrarix.net/Raspberry_Pi/MagPi/MagPi33.pdf#page=24" target="_blank" rel="noopener noreferrer"><b>The MagPi #33</b><span>Original feature, pp. 24-25</span></a>
+     <a href="https://www.mclibre.org/descargar/docs/revistas/the-magpi/the-magpi-50-en-201610.pdf#page=18" target="_blank" rel="noopener noreferrer"><b>The MagPi #50</b><span>No. 29 of the 50 Greatest Raspberry Pi Projects, p. 18</span></a>
+     <a href="https://www.mclibre.org/descargar/docs/revistas/magpi-books/the-magpi-essentials-projects-01-en-201512.pdf#page=40" target="_blank" rel="noopener noreferrer"><b>Official Raspberry Pi Projects Book</b><span>Vol. 1, pp. 40-41</span></a>
+    </div>
+   </aside>
+  </div>
+ </section>
+ <section class="faq wrap" id="faq">
+  <div class="faq-head"><h2 class="headline"><i class="streak"></i>Beta FAQ</h2><a href="#signup" class="signup-link">Join the beta <svg class="icon"><use href="#next"/></svg></a></div>
+  <div class="questions">
+   <details><summary>What kind of game is HAKCD?</summary><p>It's a 16-bit survival brawler. Steer Hax with one thumb while he attacks automatically. Stack upgrades, dodge rogue hardware and pick the freight lift lock to reach the next floor.</p></details>
+   <details><summary>Which devices can I use?</summary><p>The beta is available now for Android through Google Play. Check device compatibility using your invitation. HAKCD will also be available for iPhone on the App Store after beta.</p></details>
+   <details><summary>What do beta testers get?</summary><p>As a thank you, every beta tester gets a free copy of the full game and a code that unlocks exclusive gear for Hax. Only beta testers get that drip.</p></details>
+   <details><summary>I signed up. Where's my invite?</summary><p>Confirm your email first. Requests are manually reviewed, and access comes by email after approval and enrollment. Check the inbox and spam folder for the address you submitted. Signing up twice won't move you ahead.</p></details>
+   <details><summary>Google Play says I'm not eligible. Now what?</summary><p>Check which account is active in your browser and in the Play Store. Switch both to the address you signed up with, then reopen the invitation link.</p></details>
+   <details><summary>What should I report?</summary><p>Tell us where you got stuck, what felt unfair, or what made you hit retry. Include your phone model, the floor and what happened just before the problem. Use the feedback link in your invite.</p></details>
+  </div>
+ </section>
 </main>
-<footer><span>HAKCD / Built to throw down.</span><a href="/">Back to pwn2win.com</a><span>Google Play is a trademark of Google LLC.</span></footer>
-</div>
+<footer><div class="wrap end"><a class="brand" href="#top"><img width="478" height="134" alt="HAKCD home" src="assets/art/hakcd.png"></a><span>DarkCode</span><button type="button" id="privacy">Beta privacy</button><a href="#top">Back to top</a></div></footer>
+<dialog id="slides" class="modal" aria-labelledby="slides-title">
+ <div class="film-head">
+  <h2 id="slides-title">Resetting into Nostalgia Mode</h2>
+  <button type="button" class="x" aria-label="Close archive" data-dismiss><svg class="icon"><use href="#cross"/></svg></button>
+ </div>
+ <div class="screen">
+  <img data-page="1" data-label="Resetting into Nostalgia Mode" data-src="assets/lore/slide-1.webp" alt="The title screen of Cory Kennedy's TriKC 0x01 talk in the style of a classic NES game.">
+  <img data-page="4" data-label="The shades" data-src="assets/lore/slide-4.webp" alt="Max Headroom wearing bright white shades in front of a neon grid.">
+  <img data-page="15" data-label="What we were promised" data-src="assets/lore/slide-15.webp" alt="The cartoon Power Glove reads Makes me so bad, Gets Girls, Win Life.">
+  <img data-page="16" data-label="What we got" data-src="assets/lore/slide-16.webp" alt="The next slide reads Lied to me, Ruined Life.">
+  <img data-page="17" data-label="The parts list" data-src="assets/lore/slide-17.webp" alt="Power Glove, Raspberry Pi, touchscreen, custom PCBs in the wrist and palm, Arduino and gyroscope.">
+  <img data-page="18" data-label="The original bend sensors" data-src="assets/lore/slide-18.webp" alt="51 LED array, original bend sensors, camera, wireless, Bluetooth and an onboard cheat code.">
+  <img data-page="20" data-label="Talk over" data-src="assets/lore/slide-20.webp" alt="A game over screen reads Talk over.">
+  <img data-page="21" data-label="One last thing" data-src="assets/lore/slide-21.webp" alt="Judges you look rad to the max.">
+ </div>
+ <div class="slide-controls">
+  <button type="button" class="step prev" aria-label="Previous slide highlight"><svg class="icon"><use href="#chev"/></svg></button>
+  <div aria-live="polite" aria-atomic="true"><b class="mono" id="slide-num"></b><span id="slide-caption"></span></div>
+  <button type="button" class="step" aria-label="Next slide highlight"><svg class="icon"><use href="#chev"/></svg></button>
+ </div>
+</dialog>
+<dialog id="character" class="modal character" aria-labelledby="actor-name">
+ <div class="stage">
+  <button class="x" type="button" aria-label="Close character preview" data-dismiss><svg class="icon"><use href="#cross"/></svg></button>
+  <span class="bubble" hidden></span>
+  <canvas width="640" height="440" aria-hidden="true"></canvas>
+  <button class="step prev" type="button" aria-label="Previous character"><svg class="icon"><use href="#chev"/></svg></button>
+  <button class="step" type="button" aria-label="Next character"><svg class="icon"><use href="#chev"/></svg></button>
+ </div>
+ <div class="bio" aria-live="polite"><div class="mono" id="role"></div><h2 id="actor-name"></h2><p id="bio-text"></p></div>
+ <div class="moves" role="group" aria-label="Preview animations"></div>
+</dialog>
+<dialog id="film" class="modal" aria-label="HAKCD trailer">
+ <div class="film-head"><h2>HAKCD <span>/</span> Trailer</h2><button type="button" class="x" data-dismiss aria-label="Close trailer"><svg class="icon"><use href="#cross"/></svg></button></div>
+ <video controls playsinline preload="none" poster="assets/art/trailer.jpg" data-video="assets/trailer.mp4" aria-label="HAKCD beta trailer"></video>
+ <details><summary>Trailer description</summary><p>Hax races a speedboat, jumps a truck and parachutes onto a rooftop. He stacks six upgrades, picks a lock and matches a 2600 tone. Clippy and BonziBuddy square up. Hax goes full HAXZILLA. One more floor?</p></details>
+</dialog>
+<dialog id="policy" class="modal" aria-labelledby="policy-title">
+ <div class="film-head"><h2 id="policy-title">Beta privacy</h2><button class="x" data-dismiss type="button" aria-label="Close privacy details"><svg class="icon"><use href="#cross"/></svg></button></div>
+ <p>When you request access, DarkCode uses the Google Play email you enter to manage the HAKCD tester list and send your invitation. Google Play handles test access and app installation. No Google password is needed here.</p>
+ <p id="privacy-mode">We log your email, request IP address, browser details, approval decisions, and delivery status to manage beta access. Your email is used for HAKCD beta communications. The invitation includes a way to contact the team about access or removal.</p>
+</dialog>
 </body>
 </html>

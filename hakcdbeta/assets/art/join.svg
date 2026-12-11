@@ -1,0 +1,41 @@
+<svg viewBox="0 0 534 236" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Join the beta">
+ <defs>
+  <linearGradient id="chrome" x2="0" y2="1">
+   <stop stop-color="#fff"/><stop offset=".52" stop-color="#faf8ff"/><stop offset=".54" stop-color="#e3ddff"/><stop offset="1" stop-color="#b2a4ed"/>
+  </linearGradient>
+  <linearGradient id="gold" x2="0" y2="1">
+   <stop stop-color="#fffba0"/><stop offset=".17" stop-color="#ffe95b"/><stop offset=".54" stop-color="#ffbd0b"/><stop offset=".55" stop-color="#ff8a06"/><stop offset="1" stop-color="#ffcf34"/>
+  </linearGradient>
+  <linearGradient id="heat" x2="0" y2="1">
+   <stop stop-color="#ff79d6"/><stop offset="1" stop-color="#f80770"/>
+  </linearGradient>
+  <path id="top" fill-rule="evenodd" d="M16 0H66V67L53 80H11L0 69V44H22V60H42V18H16Z
+ M83 0H130L142 12V68L130 80H83L71 68V12ZM95 20V60H118V20Z
+ M147 0H171V80H147Z
+ M177 0H201L226 41V0H248V80H225L199 39V80H177Z
+ M271 0H337V20H316V80H292V20H271Z
+ M342 0H366V29H390V0H414V80H390V50H366V80H342Z
+ M420 0H484L481 19H444V30H476V48H444V61H484V80H420Z"/>
+  <path id="bottom" fill-rule="evenodd" d="M0 0H63L75 12V32L66 40L75 48V68L63 80H0ZM24 17V31H50V17ZM24 48V63H50V48Z
+ M80 0H146L143 19H104V30H137V48H104V61H143V80H80Z
+ M151 0H220L216 20H196V80H172V20H148Z
+ M210 80L226 12L239 0H286V80H262V65H238L235 80ZM243 47H262V19H250Z"/>
+  <path id="slants" d="M447 102H466L445 223H426ZM471 102H490L469 223H450ZM495 102H514L493 223H474Z"/>
+ </defs>
+ <g stroke-linejoin="round" transform="translate(21 4) skewX(-11)">
+  <use xlink:href="#top" y="9" stroke="#13072f" stroke-width="7"/>
+  <use xlink:href="#top" y="8" fill="#7931ac" stroke="#160934" stroke-width="2"/>
+  <use xlink:href="#top" y="3" fill="#7064a8" stroke="#26174a" stroke-width="2"/>
+  <use xlink:href="#top" fill="url(#chrome)" stroke="#fff" stroke-width="1.1"/>
+ </g>
+ <g transform="translate(30 101) skewX(-11) scale(1.462 1.52)" stroke-linejoin="round">
+  <use xlink:href="#bottom" y="5.6" stroke="#190321" stroke-width="5"/>
+  <use xlink:href="#bottom" y="5" fill="#ff0879" stroke="#530738" stroke-width="1.4"/>
+  <use xlink:href="#bottom" y="2.6" fill="#a83428" stroke="#530738" stroke-width="1.4"/>
+  <use xlink:href="#bottom" fill="url(#gold)" stroke="#ffef80" stroke-width=".9"/>
+ </g>
+ <g transform="translate(10)">
+  <use xlink:href="#slants" y="7" fill="#8b0b58" stroke="#24082e" stroke-width="2"/>
+  <use xlink:href="#slants" fill="url(#heat)" stroke="#ff74d2" stroke-width="1"/>
+ </g>
+</svg>
